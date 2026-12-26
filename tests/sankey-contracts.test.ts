@@ -20,8 +20,8 @@ const total = (nodes: UnifiedViewNode[], column: string) => nodes.filter(n => n.
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1, `${a} ≠ ${b}`);
 const show = (g: UnifiedViewGraph) => sortForDisplay(applyTopN(mergeMinistries(g), {}, {}));
 
-test('2年度とも、局・決め方・事業者の列の合計が元データの契約額と一致する（上位だけ出しても変わらない）', () => {
-  for (const year of [2025, 2026]) {
+test('4年度とも、局・決め方・事業者の列の合計が元データの契約額と一致する（上位だけ出しても変わらない）', () => {
+  for (const year of [2023, 2024, 2025, 2026]) {
     const sum = original(year).reduce((s, k) => s + k.amt, 0);
     const graph = contractGraph(selectContracts(items, year, F));
     for (const view of [mergeMinistries(graph), show(graph)])
@@ -55,4 +55,15 @@ test('局と名前で絞り込むと、条件に合う契約だけの金額に�
   const named = selectContracts(items, 2025, { ...F, nameQuery: '清掃' });
   assert.ok(named.length > 0 && named.every(c => `${c.vendor}${c.name}${c.bureau}`.includes('清掃')));
   assert.equal(contractGraph([]).nodes.length, 0);
+});
+
+test('年度ごとの件数と金額が、市の一覧から読み取った値と一致し、局の分からない契約が残っていない', () => {
+  const expected = { 2023: [2297, 58_139_807_172], 2024: [2474, 80_020_859_706], 2025: [2306, 73_950_182_225] } as const;
+  for (const [year, [count, sum]] of Object.entries(expected)) {
+    const own = items.filter(c => c.year === Number(year));
+    assert.equal(own.length, count);
+    assert.equal(own.reduce((s, c) => s + c.amount, 0), sum);
+  }
+  assert.equal(items.filter(c => c.year === 2026).length, 921);
+  assert.ok(items.every(c => c.bureau && c.bureau !== 'その他'));
 });

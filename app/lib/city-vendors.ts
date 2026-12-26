@@ -3,7 +3,7 @@ import type { CityContract } from '@/types/city-pages';
 import { matchesQuery } from './city-format';
 
 export const CONTRACTS_PATH = '/data/sapporo-contracts.json';
-export const CONTRACT_YEARS = [2026, 2025] as const;
+export const CONTRACT_YEARS = [2026, 2025, 2024, 2023] as const;
 export const VENDOR_PAGE_SIZE = 100;
 export const CONTRACT_KINDS = { bid: '競争入札', negotiated: '特定随意契約' } as const;
 export type ContractKind = keyof typeof CONTRACT_KINDS;

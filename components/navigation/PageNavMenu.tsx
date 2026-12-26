@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Check, Menu } from 'lucide-react';
+import { Check, ExternalLink, Menu } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { PRIMARY_PAGES, SECONDARY_PAGES, type NavPageHref } from './pages';
+import { EXTERNAL_LINKS, PRIMARY_PAGES, SECONDARY_PAGES, type NavPageHref } from './pages';
 
 /** メニューに出すのは主なビューと補助ビュー */
 const MENU_GROUPS = [
@@ -79,6 +79,16 @@ export function PageNavMenu({
                   ))}
                 </div>
               ))}
+              <div className="mt-1 border-t border-border pt-1">
+                <p className="px-2.5 pb-0.5 pt-1.5 text-[11px] font-bold text-mirai-text-muted">外部サイト</p>
+                {EXTERNAL_LINKS.map(item => (
+                  <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}
+                    className="flex min-h-9 items-center gap-2 rounded-lg px-2.5 py-1.5 font-medium text-mirai-text transition-colors hover:bg-mirai-surface">
+                    <span className="min-w-0 flex-1">{item.navLabel}</span>
+                    <ExternalLink aria-label="（外部サイト）" className="size-3.5 shrink-0 text-mirai-text-muted" />
+                  </a>
+                ))}
+              </div>
             </div>
             <div className="mx-1.5 shrink-0 border-t border-border pb-1.5 pt-1">
               <div className="flex flex-wrap gap-x-3 gap-y-1 px-2.5 py-1 text-[11px] text-mirai-text-muted">

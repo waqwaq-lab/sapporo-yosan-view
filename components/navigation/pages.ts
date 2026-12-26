@@ -26,5 +26,13 @@ export const PRIMARY_PAGES = PAGES.filter(p => p.primary);
 /** 補助ビュー。主要ナビには出さず、メニューの「補助ビュー」とトップの一覧に出す */
 export const SECONDARY_PAGES: readonly (NavPage & { href: NavPageHref })[] = PAGES.filter(p => p.secondary);
 
+/**
+ * 外部のサイトへのリンク。主要ナビの右端とメニューの「外部サイト」に出し、新しいタブで開く（札幌市版で追加）。
+ * デジタル庁のダッシュボードは画面で市町村を選ぶ作りで、開いたときは札幌市が選ばれている（2026-12-26 確認）。
+ */
+export const EXTERNAL_LINKS = [
+  { href: 'https://www.digital.go.jp/resources/japandashboard/municipal-finance#guidance2.1', label: 'デジタル庁', navLabel: 'デジタル庁', description: 'デジタル庁の「地方財政（市町村ごと）に関するダッシュボード」で、札幌市の決算を見る（外部サイトを新しいタブで開く）' },
+] as const;
+
 /** ヘッダー・トップページで使う製品名（正典は app/lib/product.ts。既存の import 先として再 export） */
 export { PRODUCT_NAME, UNOFFICIAL_LABEL } from '@/app/lib/product';

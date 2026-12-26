@@ -60,8 +60,8 @@ test('評価: 「以下」の予定は、実績が小さいほど予定以上と
 });
 
 test('事業者: まとめても件数と金額が変わらない', () => {
-  assert.equal(contracts.length, 3227);
-  for (const year of [2025, 2026, null]) {
+  assert.equal(contracts.length, 7998);
+  for (const year of [2023, 2024, 2025, 2026, null]) {
     const list = vd.filterContracts(contracts, { ...vd.VENDOR_FILTER_DEFAULT, year });
     const rows = vd.groupVendors(list);
     const total = list.reduce((s, c) => s + c.amount, 0);

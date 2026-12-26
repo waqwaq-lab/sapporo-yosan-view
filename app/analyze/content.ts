@@ -13,7 +13,7 @@ export const DOWNLOADS: readonly CityDownload[] = [
   { file: 'yosan_moku_4nen.csv', title: '当初予算（目ごと）', detail: '2023〜2026年度・一般会計', unit: '千円', rows: 431, source: '各会計予算説明書' },
   { file: 'jigyo_hyoka.csv', title: '事業評価調書', detail: '2023〜2024年度の決算、2024〜2025年度の予算、目的・内容・見直し', unit: '千円', rows: 665, source: '事業評価調書（令和7年度実施）' },
   { file: 'jigyo_shihyo.csv', title: '事業評価調書の指標', detail: '2023年度実績〜2027年度予定', unit: '指標ごと', rows: 1410, source: '事業評価調書（令和7年度実施）' },
-  { file: 'keiyaku.csv', title: '物品・役務の契約', detail: '2025年度と、2026年度の途中まで', unit: '円', rows: 3227, source: '入札等結果（物品・役務）' },
+  { file: 'keiyaku.csv', title: '物品・役務の契約', detail: '2023〜2025年度と、2026年度の途中まで', unit: '円', rows: 7998, source: '入札等結果（物品・役務）' },
   { file: 'kikin.csv', title: '基金の残高', detail: '2024・2025年度の決算', unit: '円', rows: 25, source: '令和7年度歳入歳出決算事項別明細書' },
   { file: 'dantai.csv', title: '出資団体への支払い', detail: '2023・2024年度の決算、30団体', unit: '千円', rows: 60, source: '令和7年度出資団体評価シート' },
 ];

@@ -383,7 +383,7 @@ function UnifiedBudgetSankeyContent() {
   const metadata = contractsView ? null : graph?.metadata;
   const shownYear = contractsView ? contractYear : year;
   const notes = contractsView
-    ? ['物品・役務の契約だけです。工事と、交通局・水道局・病院局の契約は含みません。金額は契約期間全体の額で、予算の額とは比べられません。', ...(contractYear === 2026 ? ['2026年度は途中までです。'] : [])]
+    ? ['物品・役務の契約だけです。工事と、交通局・水道局・病院局の契約は含みません。金額は契約期間全体の額で、予算の額とは比べられません。', ...(contractYear === 2026 ? ['2026年度は途中までです。'] : contractYear === 2024 ? ['2024年度には、20年分の契約1件（190.03億円）が入っています。'] : [])]
     : metadata?.notes ?? [];
   /** 予算の図と契約の図では、点も条件も別なので引き継がない */
   const switchView = (next: boolean) => {

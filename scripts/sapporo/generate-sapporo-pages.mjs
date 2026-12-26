@@ -91,7 +91,7 @@ const evaluations = JIGYO.map((j, i) => ({
 // ── 物品・役務の契約 ──
 const sources = [...new Set(KEIYAKU.map(k => k.src))];
 const contracts = KEIYAKU.map(k => ({
-  year: k.nen === '令和7年度' ? 2025 : k.nen === '令和8年度' ? 2026 : fail(`知らない年度 ${k.nen}`),
+  year: { 令和5年度: 2023, 令和6年度: 2024, 令和7年度: 2025, 令和8年度: 2026 }[k.nen] ?? fail(`知らない年度 ${k.nen}`),
   negotiated: k.kind === '特定随意契約' ? true : k.kind === '競争入札' ? false : fail(`知らない区分 ${k.kind}`),
   method: k.method, name: k.name, vendor: k.who,
   amount: Number.isSafeInteger(k.amt) ? k.amt : fail(`金額が読めない ${k.name}`),

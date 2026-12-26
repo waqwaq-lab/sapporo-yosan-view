@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
-import { Landmark } from 'lucide-react';
+import { ExternalLink, Landmark } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PageNavMenu } from './PageNavMenu';
-import { PAGES, PRIMARY_PAGES, PRODUCT_NAME, UNOFFICIAL_LABEL, type NavPageHref } from './pages';
+import { EXTERNAL_LINKS, PAGES, PRIMARY_PAGES, PRODUCT_NAME, UNOFFICIAL_LABEL, type NavPageHref } from './pages';
 
 type HeaderConfig = { owner: string; position: 'static' | 'fixed'; hasControls: boolean; className?: string };
 const DEFAULT_CONFIG: HeaderConfig = { owner: '', position: 'static', hasControls: false };
@@ -101,6 +101,9 @@ export function AppHeader({
   </>;
 }
 
+/** 主要ナビの項目。右端に外部サイトへのリンクを足す（札幌市版で追加） */
+const NAV_ITEMS = [...PRIMARY_PAGES, ...EXTERNAL_LINKS];
+
 /** 主要ナビのホバーカードの幅（px） */
 const HINT_WIDTH = 280;
 
@@ -123,7 +126,7 @@ function HeaderFrame({ current, config, slotRef }: {
   // 主要ナビは右スロットの幅しだいで入り切らなくなる。文字の途中で切れないよう、
   // 収まらない項目は丸ごと隠す（全件は右端のメニューから辿れる）。768px 以上なら幅に応じて出せる分だけ出す（以前は 1280px 未満で全部隠していた）
   const navRef = useRef<HTMLElement>(null);
-  const [fitCount, setFitCount] = useState<number>(PRIMARY_PAGES.length);
+  const [fitCount, setFitCount] = useState<number>(NAV_ITEMS.length);
   // 主要ナビの項目にホバー・フォーカスしたとき、正式名と説明を小さなカードで出す。
   // ナビは overflow-hidden で測っているので、カードは fixed で項目の下に置く（画面右端は内側に寄せる）
   const [hint, setHint] = useState<{ index: number; left: number; top: number } | null>(null);
@@ -174,13 +177,15 @@ function HeaderFrame({ current, config, slotRef }: {
         </Link>
 
         <nav ref={navRef} aria-label="主要ビュー" className="relative lg:ml-2 hidden min-w-0 max-w-max items-center gap-0.5 overflow-hidden md:flex md:flex-1">
-          {PRIMARY_PAGES.map((item, index) => {
+          {NAV_ITEMS.map((item, index) => {
             const isCurrent = item.href === current;
             const fits = index < fitCount;
+            const external = item.href.startsWith('https://');
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
                 aria-current={isCurrent ? 'page' : undefined}
                 aria-hidden={fits ? undefined : true}
                 tabIndex={fits ? undefined : -1}
@@ -198,6 +203,7 @@ function HeaderFrame({ current, config, slotRef }: {
                 )}
               >
                 {item.navLabel}
+                {external && <ExternalLink aria-label="（外部サイト）" className="ml-1 inline size-3 align-[-1px]" />}
               </Link>
             );
           })}
@@ -209,8 +215,8 @@ function HeaderFrame({ current, config, slotRef }: {
             className="pointer-events-none fixed z-[60] rounded-xl border border-mirai-border bg-card px-3 py-2 text-xs leading-relaxed shadow-soft"
             style={{ left: hint.left, top: hint.top, width: HINT_WIDTH }}
           >
-            <p className="font-bold text-mirai-text">{PRIMARY_PAGES[hint.index].label}</p>
-            <p className="mt-0.5 text-mirai-text-subtle">{PRIMARY_PAGES[hint.index].description}</p>
+            <p className="font-bold text-mirai-text">{NAV_ITEMS[hint.index].label}</p>
+            <p className="mt-0.5 text-mirai-text-subtle">{NAV_ITEMS[hint.index].description}</p>
           </div>
         )}
 

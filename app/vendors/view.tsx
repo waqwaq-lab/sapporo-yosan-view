@@ -27,7 +27,7 @@ import type { CityContract, CityContractsFile } from '@/types/city-pages';
 
 const control = 'min-w-0 rounded-md border border-mirai-border bg-card px-2 py-1.5 text-sm max-sm:h-[34px] max-sm:py-0 max-sm:text-xs';
 const input = control + ' flex-1 text-mirai-text placeholder:text-mirai-text-placeholder outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/40';
-const yearLabel = (y: number | null) => y === null ? '2025・2026年度' : `${y}年度${y === 2026 ? '（途中まで）' : ''}`;
+const yearLabel = (y: number | null) => y === null ? '2023〜2026年度' : `${y}年度${y === 2026 ? '（途中まで）' : ''}`;
 const share = (v: CityVendor) => `${Math.round(negotiatedShare(v) * 100)}%`;
 const NONE: CityContract[] = [];
 
@@ -106,7 +106,7 @@ export default function VendorsView() {
           {kinds.filter(k => !kind || kind === k.key).map(k => <span key={k.key}><strong className="text-mirai-text">{CONTRACT_KINDS[k.key]}</strong> {k.count.toLocaleString()}件・計{cityYen(k.amount)}</span>)}
         </p>}
         <p className="mt-1 text-xs leading-relaxed text-mirai-text-secondary">金額は契約期間全体の額で、複数年分を含みます。その年度に支払った額や予算とは一致しません。どの事業の契約かは、市の資料からは結び付けられません。</p>
-        <DataNote period="2025年度と2026年度（年度の途中まで）の契約" sources={CONTRACT_SOURCES} />
+        <DataNote period="2023〜2025年度と、2026年度（年度の途中まで）の契約" sources={CONTRACT_SOURCES} />
       </div>
       <div className="flex flex-col gap-3 px-3 pb-3 pt-2 sm:p-4 lg:min-h-[28rem] lg:flex-1 lg:flex-row lg:overflow-hidden">
         <section className="flex min-w-0 flex-col gap-1.5 sm:gap-2 lg:min-h-0 lg:flex-1">
@@ -232,8 +232,10 @@ function VendorsHelp() {
     <h2 className="mb-2 mt-4 text-[13px] font-bold">データについて</h2>
     <ul className="m-0 list-disc space-y-1 pl-4 text-mirai-text-subtle">
       <li>工事の契約と、交通局・水道局・病院局の契約は含みません。</li>
-      <li>随意契約は、公表の対象になる金額が年度で違います（2025年度は100万円超、2026年度は200万円超。物を借りる契約は別の基準）。年度どうしの件数や金額は、単純には比べられません。</li>
+      <li>随意契約は、公表の対象になる金額が2026年度から変わりました（2025年度までは100万円超、物を借りる契約は80万円超。2026年度は200万円超、同150万円超）。2026年度の件数や金額は、それより前の年度と単純には比べられません。</li>
       <li>2026年度は、年度の途中までです。</li>
+      <li>2024年度には、20年分の契約1件（190.03億円、札幌総合情報センター株式会社のソフトウェアの利用許諾）が入っています。</li>
+      <li>契約の相手が個人とみられる3件は、名前を伏せています。</li>
       <li>金額は契約期間全体の額（単価契約は支出予定の総額）です。複数年分を含むため、その年度の支出額や予算額とは一致しません。</li>
       <li>応札した会社の数、落札率、補助金、再委託先は、この一覧に載っていないため出していません。</li>
       <li>契約とサンキー図の事業には共通の番号がないため、結び付けていません。</li>
