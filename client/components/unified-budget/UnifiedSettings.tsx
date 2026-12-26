@@ -175,7 +175,7 @@ export function UnifiedSettings({
               {(programSort === 'diff' || programSort === 'ratio') && <span className="mt-1 block" title={DIFF_NOTE}>{DIFF_NOTE}</span>}
             </p>
           </div>}
-          <UnifiedColumnToggles visibleColumns={visibleColumns} availableColumns={availableColumns} onChange={onVisibleColumnsChange} />
+          {availableColumns.length > 0 && <UnifiedColumnToggles visibleColumns={visibleColumns} availableColumns={availableColumns} onChange={onVisibleColumnsChange} />}
           {summary && <div className="border-t border-border pt-2 text-[11px] leading-relaxed text-mirai-text-subtle">{summary}</div>}
         </div>
       )}

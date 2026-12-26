@@ -12,8 +12,8 @@ import { useMediaQuery } from '@/client/hooks/useMediaQuery';
 import { UNIFIED_COLUMNS, UNIFIED_COLUMN_LABELS, type UnifiedColumn } from '@/types/unified-budget';
 import { DEFAULT_UNIFIED_TOP_N, type UnifiedOffset, type UnifiedTopN } from '@/types/unified-budget-view';
 
-/** 表示範囲を持つ列。事業(支出) は事業と同じ事業集合に揃えるので行を出さない */
-const isRankable = (c: UnifiedColumn) => (DEFAULT_UNIFIED_TOP_N[c] ?? 0) > 0 && c !== 'program-spending';
+/** 表示範囲を持つ列。事業(支出) は事業と同じ事業集合に揃えるので行を出さない。出資団体は30以下なので常に全部出す */
+const isRankable = (c: UnifiedColumn) => (DEFAULT_UNIFIED_TOP_N[c] ?? 0) > 0 && c !== 'program-spending' && c !== 'recipient';
 
 export function UnifiedControls({
   visibleColumns,
@@ -22,7 +22,9 @@ export function UnifiedControls({
   columnCounts,
   onTopNChange,
   onOffsetChange,
+  labels = UNIFIED_COLUMN_LABELS,
 }: {
+  labels?: Record<UnifiedColumn, string>;
   visibleColumns: UnifiedColumn[];
   topN: UnifiedTopN;
   offset: UnifiedOffset;
@@ -59,7 +61,7 @@ export function UnifiedControls({
         return (
           <div key={column} className="pointer-events-auto w-[280px] min-w-0 rounded-xl border border-mirai-border bg-card px-3 py-1.5 shadow-xs xl:w-auto xl:flex-[0_1_300px] xl:px-2">
           <RangeWindowRow
-            label={UNIFIED_COLUMN_LABELS[column]}
+            label={labels[column]}
             total={total}
             topN={limit}
             setTopN={setTopN}

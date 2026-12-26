@@ -57,7 +57,8 @@ export const UNIFIED_COLUMN_LABELS: Record<UnifiedColumn, string> = {
   koumoku: '目',
   program: '事業',
   'program-spending': '事業(支出)',
-  recipient: '支出先',
+  // 札幌市版: 事業ごとの支出先は公表が無いので、この列には出資団体への支払い（決算）を並べる
+  recipient: '出資団体',
   award: '落札',
 };
 

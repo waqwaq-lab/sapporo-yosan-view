@@ -4,7 +4,9 @@
  * 統合ビュー（メニュー名「サンキー図」）。
  *
  * 2026-12-26 札幌市版に改造: 札幌市の当初予算（2023〜2026年度）を 歳入 → 会計 → 所管（局）→ 項 → 目 → 事業 で見る。
- * 事業ごとの支出先・再委託は市が公表していないため、その列は無い。AI 評価・AI ナビも使わない。
+ * 事業ごとの支出先・再委託は市が公表していないため、その列は無い。
+ * 右端の「出資団体」は市の決算の支払いで、予算の帯とはつながず、担当局と点線で結ぶだけ。AI 評価・AI ナビも使わない。
+ * 「契約（局→事業者）」は予算とは別の図（?v=contracts）。物品・役務の契約を 局・区 → 契約の決め方 → 事業者 で見る。
  * 以下は元の rs-vis（国の予算）の説明。
  *
  * 国の歳出予算（一般会計＋特別会計）を 会計 → 所管 → 組織/勘定 → 項 → 目 → 事業区分（RS事業／非事業／未突合）
@@ -37,6 +39,13 @@ import { applyFilter, applyTopN, collapseColumns, countByColumn, offsetToReveal,
 import { AppHeader } from '@/components/navigation/AppHeader';
 import { YearSelect } from '@/components/navigation/YearSelect';
 import { mergeMinistries, splitMinistriesByAccount } from '@/app/lib/unified-budget/city-accounts';
+import { affiliateNodes, affiliateYearFor } from '@/app/lib/unified-budget/affiliates';
+import { AFFILIATES_PATH } from '@/app/lib/city-affiliates';
+import { useCityData } from '@/client/hooks/useCityData';
+import type { CityAffiliatesFile, CityContractsFile } from '@/types/city-pages';
+import { CONTRACTS_PATH, CONTRACT_YEARS } from '@/app/lib/city-vendors';
+import { CONTRACT_COLUMNS, CONTRACT_COLUMN_LABELS, contractGraph, selectContracts } from '@/app/lib/unified-budget/contracts';
+import { ContractFilterFields, ContractsHelp } from '@/client/components/unified-budget/CityContractParts';
 import { DATA_IMPORTED_ON } from '@/app/lib/product';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
 import { UnifiedSankeyChart } from '@/client/components/unified-budget/UnifiedSankeyChart';
@@ -67,6 +76,12 @@ function yearFromParams(params: Pick<URLSearchParams, 'get'>): number {
   const year = Number(params.get('year') ?? params.get('fiscalYear'));
   return AVAILABLE_YEARS.includes(year) ? year : LATEST_YEAR;
 }
+/** 契約の図か。契約の年度は予算と別に持ち、指定がなければ1年分そろっている2025年度（事業者の画面と同じ） */
+const isContracts = (params: Pick<URLSearchParams, 'get'>) => params.get('v') === 'contracts';
+function contractYearFromParams(params: Pick<URLSearchParams, 'get'>): number {
+  const year = Number(params.get('year'));
+  return isContracts(params) && (CONTRACT_YEARS as readonly number[]).includes(year) ? year : 2025;
+}
 /** 読み込んだグラフのキー */
 const graphKey = (year: number, basis: UnifiedBasis) => `${year}-${basis}`;
 
@@ -78,6 +93,11 @@ const cityFilter = (f: UnifiedViewFilter): UnifiedViewFilter => ({
   ministries: f.ministries, accountTypes: f.accountTypes, nameQuery: f.nameQuery,
   budgetMin: f.budgetMin, budgetMax: f.budgetMax, projectQuery: f.projectQuery, projectRegex: f.projectRegex,
 });
+/** URL の条件のうち、その図で使うものだけを読む */
+function filterFromParams(params: URLSearchParams): UnifiedViewFilter {
+  const f = cityFilter(parseFilter(params));
+  return isContracts(params) ? { ...UNIFIED_FILTER_DEFAULT, ministries: f.ministries, nameQuery: f.nameQuery } : f;
+}
 
 async function fetchGraph(year: number, signal: AbortSignal): Promise<GraphEntry> {
   // 前回の閲覧時と同じURLでも、データを直すと中身が変わるため再検証する。
@@ -148,6 +168,8 @@ function CenterMessage({ text, error }: { text: string; error?: boolean }) {
 
 function UnifiedBudgetSankeyContent() {
   const searchParams = useSearchParams();
+  const [contractsView, setContractsView] = useState(() => isContracts(searchParams));
+  const [contractYear, setContractYear] = useState(() => contractYearFromParams(searchParams));
   const [year, setYear] = useState(() => yearFromParams(searchParams));
   const [basis, setBasis] = useState(() => coerceBasis(year, searchParams.get('b') as UnifiedBasis | null));
   const [visibleColumns, setVisibleColumns] = useState<UnifiedColumn[]>(() => columnsFromParams(searchParams));
@@ -192,7 +214,7 @@ function UnifiedBudgetSankeyContent() {
   /** sm 未満で表示数・設定を開いているか */
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const [filter, setFilter] = useState<UnifiedViewFilter>(() => {
-    return cityFilter(parseFilter(searchParams));
+    return filterFromParams(new URLSearchParams(searchParams.toString()));
   });
 
   const [graphs, setGraphs] = useState<Map<string, GraphEntry>>(new Map());
@@ -201,12 +223,14 @@ function UnifiedBudgetSankeyContent() {
   useEffect(() => {
     if (effectiveBasis !== basis) setBasis(effectiveBasis);
   }, [effectiveBasis, basis]);
+  const { data: affiliates } = useCityData<CityAffiliatesFile>(contractsView ? null : AFFILIATES_PATH);
+  const { data: contracts } = useCityData<CityContractsFile>(contractsView ? CONTRACTS_PATH : null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const key = graphKey(year, effectiveBasis);
-    if (graphs.has(key)) {
+    if (contractsView || graphs.has(key)) {
       setLoading(false);
       setError(null);
       return;
@@ -223,7 +247,7 @@ function UnifiedBudgetSankeyContent() {
       .catch((e: Error) => !signal.aborted && setError(e.message))
       .finally(() => !signal.aborted && setLoading(false));
     return () => controller.abort();
-  }, [year, effectiveBasis, graphs]);
+  }, [year, effectiveBasis, graphs, contractsView]);
 
   const entry = graphs.get(graphKey(year, effectiveBasis));
   const graph = entry?.graph ?? null;
@@ -235,34 +259,54 @@ function UnifiedBudgetSankeyContent() {
   const availableColumns = useMemo<UnifiedColumn[]>(() => {
     if (!base) return [...UNIFIED_COLUMNS];
     const present = new Set(base.nodes.map(n => n.details.column));
+    if (affiliates) present.add('recipient');
     return UNIFIED_COLUMNS.filter(c => present.has(c));
-  }, [base]);
+  }, [base, affiliates]);
   const effectiveColumns = useMemo(() => {
+    if (contractsView) return CONTRACT_COLUMNS;
     const cols = visibleColumns.filter(c => availableColumns.includes(c));
     // 税目から事業への架空の直接充当を作らないよう、歳入の接続先の会計は残す。
     if (cols.includes('revenue') && !cols.includes('account')) return UNIFIED_COLUMNS.filter(c => c === 'account' || cols.includes(c));
     return cols.length > 0 ? cols : availableColumns.filter(c => c === 'ministry' || c === 'section' || c === 'program');
-  }, [visibleColumns, availableColumns]);
+  }, [visibleColumns, availableColumns, contractsView]);
   // 絞り込みの反映は入力より遅らせる（1 文字ごとに全ノードの絞り込みと再配置が走り、入力が引っかかるため）。
   // 入力欄は filter に直結したまま即座に反応し、図の計算は途中の値を飛ばして最新だけ行う
   const deferredFilter = useDeferredValue(filter);
   const filtered = useMemo(() => (base ? applyFilter(base, deferredFilter) : null), [base, deferredFilter]);
   // 局を会計ごとに分けたまま絞り込み・畳み込みを終え（split）、表示用に 1 つの局へ戻す（collapsed）
-  const split = useMemo(() => (filtered ? collapseColumns(filtered, effectiveColumns) : null), [filtered, effectiveColumns]);
+  const split = useMemo(() => {
+    if (contractsView) return contracts ? contractGraph(selectContracts(contracts.items, contractYear, deferredFilter)) : null;
+    return filtered ? collapseColumns(filtered, effectiveColumns) : null;
+  }, [contractsView, contracts, contractYear, deferredFilter, filtered, effectiveColumns]);
   const collapsed = useMemo(() => (split ? mergeMinistries(split) : null), [split]);
-  const filteredNodes = useMemo(() => (filtered ? mergeMinistries(filtered).nodes : []), [filtered]);
-  const baseNodes = useMemo(() => (base ? mergeMinistries(base).nodes : []), [base]);
+  // 出資団体は金額の帯を持たない。applyTopN は帯の無い点を外すので、そのあとで足す
+  const affiliateColumn = useMemo(
+    () => (affiliates && effectiveColumns.includes('recipient') ? affiliateNodes(affiliates.items, year, deferredFilter) : []),
+    [affiliates, effectiveColumns, year, deferredFilter]
+  );
+  const browseNodes = useMemo(() => [...(collapsed?.nodes ?? []), ...affiliateColumn], [collapsed, affiliateColumn]);
+  const filteredNodes = useMemo(() => (filtered && !contractsView ? mergeMinistries(filtered).nodes : []), [filtered, contractsView]);
+  const baseNodes = useMemo(() => {
+    if (contractsView) return contracts ? mergeMinistries(contractGraph(selectContracts(contracts.items, contractYear, UNIFIED_FILTER_DEFAULT))).nodes : [];
+    return base ? mergeMinistries(base).nodes : [];
+  }, [base, contractsView, contracts, contractYear]);
+  /** 選択や URL を解決できるだけのデータがそろったか */
+  const ready = contractsView ? !!contracts : !!base;
   const columnCounts = useMemo(() => (collapsed ? countByColumn(collapsed) : {}), [collapsed]);
   const display = useMemo(
-    () => (collapsed ? sortForDisplay(applyTopN(collapsed, topN, offset)) : null),
-    [collapsed, topN, offset]
+    () => {
+      if (!collapsed) return null;
+      const shown = sortForDisplay(applyTopN(collapsed, topN, offset));
+      return { ...shown, nodes: [...shown.nodes, ...affiliateColumn] };
+    },
+    [collapsed, topN, offset, affiliateColumn]
   );
   // 読み込み中は選択を維持し、読み込み後は移動先の年度・基準にあるノードへ解決する。
   // 子の選択解除から古い年度の URL を push しないよう、描画と URL 同期にも解決済み ID を使う。
-  const resolvedSelectedId = base ? resolveSelection(selectedId, [...baseNodes, ...(display?.nodes ?? [])]) : selectedId;
+  const resolvedSelectedId = ready ? resolveSelection(selectedId, [...baseNodes, ...(display?.nodes ?? [])]) : selectedId;
   useEffect(() => {
-    if (base && resolvedSelectedId !== selectedId) setSelectedId(resolvedSelectedId);
-  }, [base, resolvedSelectedId, selectedId]);
+    if (ready && resolvedSelectedId !== selectedId) setSelectedId(resolvedSelectedId);
+  }, [ready, resolvedSelectedId, selectedId]);
 
   // 選択ノード（一覧のリンク・検索・URL から来る）が TopN の窓から溢れて図に無いときは、
   // その列の表示位置をノードが窓に入るところまで動かす。「図には出ていません」で止まらないようにする
@@ -273,16 +317,17 @@ function UnifiedBudgetSankeyContent() {
     if (patch) setOffset(o => ({ ...o, ...patch }));
   }, [resolvedSelectedId, collapsed, display, topN, offset]);
   // 絞り込みの選択肢は共管（「内閣府及び厚生労働省」など）を分解した単独の省庁だけ。判定側（applyFilter）が共管を含めて残す
-  const ministries = useMemo(() => (base ? atomicMinistryOptions(baseNodes.filter(n => n.details.column === 'ministry').map(n => n.name)) : []), [base, baseNodes]);
+  const ministries = useMemo(() => (ready ? atomicMinistryOptions(baseNodes.filter(n => n.details.column === 'ministry').map(n => n.name)) : []), [ready, baseNodes]);
 
   // URL 同期
   useEffect(() => {
-    if (!graph) return;
+    if (!ready) return;
     const params = new URLSearchParams();
-    params.set('year', String(year));
-    params.set('b', effectiveBasis);
+    if (contractsView) params.set('v', 'contracts');
+    params.set('year', String(contractsView ? contractYear : year));
+    if (!contractsView) params.set('b', effectiveBasis);
     // 年度による一時的な非表示を、ユーザーが列を隠した設定として保存しない。
-    params.set('cols', serializeColumns(visibleColumns));
+    if (!contractsView) params.set('cols', serializeColumns(visibleColumns));
     for (const c of UNIFIED_COLUMNS) {
       if (topN[c] !== undefined) params.set(`t${COL_KEY[c]}`, String(topN[c]));
       if (offset[c]) params.set(`o${COL_KEY[c]}`, String(offset[c]));
@@ -295,11 +340,13 @@ function UnifiedBudgetSankeyContent() {
     if (filterOpen) params.set('ffp', '1');
     const next = `?${params.toString()}`;
     if (next !== window.location.search) window.history.replaceState(null, '', next);
-  }, [graph, year, effectiveBasis, visibleColumns, topN, offset, resolvedSelectedId, fontPxOverride, flowScale, labelDensity, filter, filterOpen]);
+  }, [ready, contractsView, contractYear, year, effectiveBasis, visibleColumns, topN, offset, resolvedSelectedId, fontPxOverride, flowScale, labelDensity, filter, filterOpen]);
 
   useEffect(() => {
     const onPopState = () => {
       const params = new URLSearchParams(window.location.search);
+      setContractsView(isContracts(params));
+      setContractYear(contractYearFromParams(params));
       const restoredYear = yearFromParams(params);
       setYear(restoredYear);
       setBasis(coerceBasis(restoredYear, params.get('b') as UnifiedBasis | null));
@@ -310,7 +357,7 @@ function UnifiedBudgetSankeyContent() {
       setFontPxOverride(Number(params.get('fs')) || null);
       setFlowScale(parseFlowScale(params.get('th')));
       setLabelDensity(params.get('ld') === 'major' ? 'major' : 'all');
-      setFilter(cityFilter(parseFilter(params)));
+      setFilter(filterFromParams(params));
       setFilterOpen(params.get('ffp') === '1');
     };
     window.addEventListener('popstate', onPopState);
@@ -329,12 +376,24 @@ function UnifiedBudgetSankeyContent() {
     [selectedId]
   );
 
-  if (loading && !graph) return <LoadingSpinner fullscreen />;
-  if (error && !graph) return <CenterMessage text={error} error />;
-  if (!graph || !display || !collapsed || !split) return <CenterMessage text="データを取得できませんでした" error />;
+  if (contractsView ? contracts === undefined : (loading && !graph) || affiliates === undefined) return <LoadingSpinner fullscreen />;
+  if (error && !graph && !contractsView) return <CenterMessage text={error} error />;
+  if ((!graph && !contractsView) || !display || !collapsed || !split) return <CenterMessage text="データを取得できませんでした" error />;
 
-  const { metadata } = graph;
-  const summary = `${metadata.budgetYear}年度 当初予算 / 全会計の合計 ${formatBudgetFromYen(metadata.totals.gross)}（会計の間の繰入れなど、重なる分を含む） / データを取り込んだ日：${DATA_IMPORTED_ON}`;
+  const metadata = contractsView ? null : graph?.metadata;
+  const shownYear = contractsView ? contractYear : year;
+  const notes = contractsView
+    ? ['物品・役務の契約だけです。工事と、交通局・水道局・病院局の契約は含みません。金額は契約期間全体の額で、予算の額とは比べられません。', ...(contractYear === 2026 ? ['2026年度は途中までです。'] : [])]
+    : metadata?.notes ?? [];
+  /** 予算の図と契約の図では、点も条件も別なので引き継がない */
+  const switchView = (next: boolean) => {
+    if (next === contractsView) return;
+    setContractsView(next);
+    setSelectedId(null);
+    setOffset({});
+    setFilter(UNIFIED_FILTER_DEFAULT);
+  };
+  const summary = !metadata ? `${contractYear}年度の物品・役務の契約 / 図の合計 ${formatBudgetFromYen(collapsed.nodes.reduce((s, n) => s + (n.details.column === 'award' ? n.value : 0), 0))} / データを取り込んだ日：${DATA_IMPORTED_ON}` : `${metadata.budgetYear}年度 当初予算 / 全会計の合計 ${formatBudgetFromYen(metadata.totals.gross)}（会計の間の繰入れなど、重なる分を含む） / データを取り込んだ日：${DATA_IMPORTED_ON}`;
 
   const settingsPanel = (placement: 'top-right' | 'top-auto') => (
     <UnifiedSettings
@@ -347,7 +406,7 @@ function UnifiedBudgetSankeyContent() {
       labelDensity={labelDensity}
       onLabelDensityChange={setLabelDensity}
       visibleColumns={effectiveColumns}
-      availableColumns={availableColumns}
+      availableColumns={contractsView ? [] : availableColumns}
       onVisibleColumnsChange={columns => setVisibleColumns(previous => UNIFIED_COLUMNS.filter(c =>
         availableColumns.includes(c) ? columns.includes(c) : previous.includes(c)))}
       summary={summary}
@@ -356,25 +415,27 @@ function UnifiedBudgetSankeyContent() {
   return (
     <>
     <AppHeader position="fixed" current="/budget-sankey">
-      <UnifiedHelp documents={metadata.documents ?? []} />
-      <UnifiedBasisSelect value={effectiveBasis} available={basesOf(year)} onChange={setBasis} />
+      {contractsView ? <ContractsHelp /> : <UnifiedHelp documents={metadata?.documents ?? []} />}
+      {!contractsView && <UnifiedBasisSelect value={effectiveBasis} available={basesOf(year)} onChange={setBasis} />}
       <UnifiedViewSelect
-        visibleColumns={effectiveColumns}
+        visibleColumns={contractsView ? visibleColumns : effectiveColumns}
         availableColumns={availableColumns}
-        onChange={(_preset, columns) => setVisibleColumns(columns)}
+        onChange={(_preset, columns) => { switchView(false); setVisibleColumns(columns); }}
+        contracts={contractsView}
+        onContracts={() => switchView(true)}
       />
-      <YearSelect value={String(year)} onChange={y => {
-        setYear(Number(y));
+      <YearSelect value={String(shownYear)} onChange={y => {
+        (contractsView ? setContractYear : setYear)(Number(y));
         setOffset({});
-      }} years={AVAILABLE_YEARS} />
+      }} years={contractsView ? CONTRACT_YEARS : AVAILABLE_YEARS} />
     </AppHeader>
-    <h1 className="sr-only">札幌市の予算の流れ</h1>
+    <h1 className="sr-only">{contractsView ? '札幌市の契約の流れ' : '札幌市の予算の流れ'}</h1>
     <div className="fixed inset-x-0 bottom-0 top-[var(--app-header-h)] overflow-hidden bg-background">
       <UnifiedSankeyChart
-        key={`${year}-${effectiveBasis}`}
+        key={contractsView ? `contracts-${contractYear}` : `${year}-${effectiveBasis}`}
         nodes={display.nodes}
         links={display.links}
-        browseNodes={collapsed.nodes}
+        browseNodes={browseNodes}
         browseLinks={collapsed.links}
         splitGraph={split}
         filteredNodes={filteredNodes}
@@ -392,9 +453,11 @@ function UnifiedBudgetSankeyContent() {
         fontPx={fontPx}
         flowScale={flowScale}
         labelDensity={labelDensity}
-        budgetYear={metadata.budgetYear}
+        budgetYear={shownYear}
+        affiliateYear={affiliateYearFor(year)}
+        contractView={contractsView ? { labels: CONTRACT_COLUMN_LABELS, filterFields: <ContractFilterFields filter={filter} onFilterChange={setFilter} bureaus={ministries} /> } : undefined}
         basisMeasureLabel={UNIFIED_BASIS_MOF_MEASURE[effectiveBasis]}
-        rsMeasureLabel={metadata.rsMeasureLabel}
+        rsMeasureLabel={metadata?.rsMeasureLabel}
         basis={effectiveBasis}
       />
       {/* 表示数のコントロールパネル。sm 以上は左上（検索・表示設定は右上）。
@@ -412,15 +475,16 @@ function UnifiedBudgetSankeyContent() {
         </Button>
       </div>}
       <div ref={controlsRowRef} className={cn('pointer-events-none absolute right-3 top-14 z-30 flex-col items-end gap-2 sm:left-3 sm:right-auto sm:top-[2px] sm:flex sm:max-w-[calc(100%-372px)] xl:max-w-[calc(100%-356px)] 2xl:max-w-[calc(100%-372px)] sm:flex-row sm:items-start xl:w-[calc(100%-356px)] 2xl:w-[calc(100%-372px)]', mobileControlsOpen ? 'flex' : 'hidden')}>
-        <UnifiedControls visibleColumns={effectiveColumns} topN={topN} offset={offset} columnCounts={columnCounts} onTopNChange={setTopN} onOffsetChange={setOffset} />
+        <UnifiedControls labels={contractsView ? CONTRACT_COLUMN_LABELS : undefined} visibleColumns={contractsView ? ['award'] : effectiveColumns} topN={topN} offset={offset} columnCounts={columnCounts} onTopNChange={setTopN} onOffsetChange={setOffset} />
         {!wideControls && settingsPanel('top-right')}
       </div>
 
       {loading && <div className="absolute left-1/2 top-3 z-40 -translate-x-1/2 rounded bg-card px-3 py-1 text-xs text-mirai-text-muted shadow-xs">読み込み中…</div>}
+      {!contractsView && affiliates === null && <div role="status" className="absolute bottom-3 left-3 z-10 rounded bg-card px-3 py-1 text-xs text-mirai-text-muted shadow-xs">出資団体のデータを読み込めませんでした。</div>}
       {/* 骨格予算など、年度を比べるときの注意。元の図の「要求→査定」の注記と同じ位置に出す */}
-      {metadata.notes.length > 0 && (
+      {notes.length > 0 && (
         <div role="note" className="pointer-events-none absolute bottom-3 right-16 z-10 w-max max-w-[min(21rem,calc(100%-8rem))] rounded bg-stance-neutral-badge-bg px-3 py-1 text-[11px] leading-relaxed text-stance-neutral shadow-xs">
-          {metadata.notes.join(' ')}
+          {notes.join(' ')}
         </div>
       )}
     </div>

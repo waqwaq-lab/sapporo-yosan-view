@@ -34,18 +34,24 @@ export function UnifiedViewSelect({
   visibleColumns,
   availableColumns,
   onChange,
+  contracts,
+  onContracts,
 }: {
   visibleColumns: UnifiedColumn[];
   availableColumns: UnifiedColumn[];
   onChange: (preset: UnifiedPreset, columns: UnifiedColumn[]) => void;
+  /** 札幌市版: 予算とは別の「契約（局→事業者）」の図を出しているか */
+  contracts: boolean;
+  onContracts: () => void;
 }) {
   const preset = presetOf(visibleColumns, availableColumns);
   return (
     <div className="relative shrink-0" data-pan-disabled="true">
       <select
-        value={preset}
+        value={contracts ? 'contracts' : preset}
         aria-label="表示プリセット"
         onChange={e => {
+          if (e.target.value === 'contracts') return onContracts();
           const p = e.target.value as UnifiedPreset;
           onChange(p, SAPPORO_PRESET_COLUMNS[p]);
         }}
@@ -56,6 +62,7 @@ export function UnifiedViewSelect({
             {SAPPORO_PRESET_LABELS[p]}
           </option>
         ))}
+        <option value="contracts">契約（局→事業者）</option>
       </select>
       <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-mirai-text-muted" />
     </div>

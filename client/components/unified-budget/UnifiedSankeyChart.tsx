@@ -9,7 +9,7 @@
  * 絞る前のものを受け取る。
  *
  * 2026-12-26 札幌市版に改造: 国のデータを API で引く部分（政策評価・事業概要・支出先・契約・保険料・AI ナビ）を外し、
- * 事業の詳細は CityProgramSection で出す。支出先・落札の列は、データが無いため表示されない。
+ * 事業の詳細は CityProgramSection で出す。落札の列は、データが無いため表示されない。支出先の列には出資団体（決算の支払い）を並べ、担当局と点線で結ぶ。
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -34,6 +34,9 @@ import { MinimapOverlay } from '@/client/components/SankeySvg/MinimapOverlay';
 import { useSidePanel } from '@/client/hooks/useSidePanel';
 import { testId } from '@/client/lib/testId';
 import { ChevronLeft, ChevronRight, Maximize, Minus, Plus, X, type LucideIcon } from 'lucide-react';
+import { affiliateConnectors, withAffiliates } from '@/app/lib/unified-budget/affiliates';
+import { CityAffiliateSection } from './CityAffiliateSection';
+import { CityVendorSection } from './CityContractParts';
 import { CityProgramSection } from './CityProgramSection';
 import { FactRow } from './FactRow';
 import { Button } from '@/components/ui/button';
@@ -80,9 +83,11 @@ export function UnifiedSankeyChart({
   flowScale = FLOW_SCALE_DEFAULT,
   labelDensity = 'all',
   budgetYear,
+  affiliateYear,
   basisMeasureLabel,
   rsMeasureLabel,
   basis,
+  contractView,
   searchTrailing,
   sidePanelTopOffset,
 }: {
@@ -111,13 +116,17 @@ export function UnifiedSankeyChart({
   flowScale?: number;
   labelDensity?: LabelDensity;
   budgetYear: number;
+  /** 出資団体の列の決算の年度。予算の年度と違うことがある */
+  affiliateYear: number;
   /** 列見出しに添える基準名（当初予算 / 補正後（改予算額） / 支出済額）。無ければ当初予算 */
   basisMeasureLabel?: string;
   /** 列見出しに添える RS事業側の測定量（当初予算 / 当初＋補正 / 執行額）。無ければ年度種別から推定 */
   rsMeasureLabel?: string;
   basis: UnifiedBasis;
+  /** 札幌市版: 「契約（局→事業者）」の図のときの、列名と絞り込みの欄。金額は契約の額 */
+  contractView?: { labels: Record<UnifiedColumn, string>; filterFields: ReactNode };
 }) {
-  const columnLabels = unifiedColumnLabels(basis);
+  const columnLabels = contractView?.labels ?? unifiedColumnLabels(basis);
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 1900, height: 900 });
   useLayoutEffect(() => {
@@ -176,10 +185,10 @@ export function UnifiedSankeyChart({
   const related = useMemo(() => {
     if (!selectedId) return null;
     if (!nodes.some(n => n.id === selectedId)) return null;
-    return cityRelatedIds({ nodes, links }, splitGraph, selectedId);
+    return withAffiliates(cityRelatedIds({ nodes, links }, splitGraph, selectedId), selectedId, nodes);
   }, [selectedId, links, nodes, splitGraph]);
 
-  const hoveredRelated = useMemo(() => (hovered && !selectedId ? cityRelatedIds({ nodes, links }, splitGraph, hovered.id) : null), [hovered, selectedId, links, nodes, splitGraph]);
+  const hoveredRelated = useMemo(() => (hovered && !selectedId ? withAffiliates(cityRelatedIds({ nodes, links }, splitGraph, hovered.id), hovered.id, nodes) : null), [hovered, selectedId, links, nodes, splitGraph]);
 
   const visible = useMemo(() => ({ nodes, links }), [nodes, links]);
 
@@ -267,6 +276,8 @@ export function UnifiedSankeyChart({
   }, [columnX, width, fontPx]);
   /** 金額の帯が引けない 事業 → 事業(支出) の組。同じ事業だと分かるよう金額なしの点線でつなぐ */
   const twins = useMemo(() => twinConnectors(layout.nodes, layout.links), [layout]);
+  /** 担当局 → 出資団体。予算の内訳ではないので、金額の帯にしない */
+  const affiliateLines = useMemo(() => affiliateConnectors(layout.nodes), [layout]);
   const headerY = useMemo(() => Math.min(...layout.nodes.map(n => n.y), Number.POSITIVE_INFINITY) - 10, [layout.nodes]);
   const columnTotal = useMemo(() => {
     const map = new Map<number, number>();
@@ -336,6 +347,8 @@ export function UnifiedSankeyChart({
   const hasOverview = !!selectedDetails && (
     !nodeFactsEmpty(selectedDetails)
     || (isIndividualProject && selectedDetails.projectId !== undefined)
+    || !!selectedDetails.affiliate
+    || !!selectedDetails.vendor
     || !!selectedDetails.aggregated
     || !!selectedDetails.aggregatedTop?.length
   );
@@ -438,13 +451,14 @@ export function UnifiedSankeyChart({
    */
   const columnHeader = (column: UnifiedColumn): { label: string; measure?: string } => {
     const base = columnLabels[column];
+    if (contractView) return { label: `${base}_${budgetYear}`, measure: '契約の金額' };
     if (column === 'revenue') return { label: `${base}_${budgetYear}`, measure: `${revenueMeasure}・会計間の繰入含む` };
     if (column === 'program') {
       const measure = rsMeasureLabel ?? (isExecutionYear ? '歳出予算現額' : '当初予算');
       return { label: `${base}_${budgetYear}`, measure };
     }
     if (column === 'program-spending') return { label: `${base}_${budgetYear}`, measure: '支出額' };
-    if (column === 'recipient') return { label: `${base}_${budgetYear}`, measure: '支出額' };
+    if (column === 'recipient') return { label: `${base}_${affiliateYear}`, measure: '決算・左の予算の内訳ではない' };
     if (column === 'award') return isExecutionYear
       ? { label: `${base}`, measure: '支出額のうち落札と照合できた分' }
       : { label: `${base}_${budgetYear}`, measure: '前年度の契約から推定・税込の落札価格（事業の予算まで）' };
@@ -536,7 +550,7 @@ export function UnifiedSankeyChart({
         setHovered(null);
       }}
     >
-      <svg data-testid={testId('unified-canvas')} width={width} height={layout.contentHeight} style={{ position: 'absolute', left: pan.x, top: pan.y, display: 'block', transform: `scale(${zoom})`, transformOrigin: '0 0' }} role="img" aria-label="歳入から会計・所管・項・目を経て事業に至る札幌市の予算の流れ">
+      <svg data-testid={testId('unified-canvas')} width={width} height={layout.contentHeight} style={{ position: 'absolute', left: pan.x, top: pan.y, display: 'block', transform: `scale(${zoom})`, transformOrigin: '0 0' }} role="img" aria-label={contractView ? '局・区から契約の決め方を経て事業者に至る札幌市の契約の流れ' : '歳入から会計・所管・項・目を経て事業に至る札幌市の予算の流れと、市の出資団体への支払い'}>
         <g>
           {orderedVisible.map(column => {
             const index = displayColumnIndex.get(column) ?? 0;
@@ -592,6 +606,15 @@ export function UnifiedSankeyChart({
                 }}
               />
             );
+          })}
+        </g>
+
+        <g data-testid={testId('affiliate-lines')} pointerEvents="none">
+          {affiliateLines.map(({ bureau, affiliate }) => {
+            const active = related ?? hoveredRelated;
+            const on = active !== null && active.has(bureau.id) && active.has(affiliate.id);
+            return <path key={affiliate.id} d={twinConnectorPath(bureau, affiliate)} fill="none" stroke={unifiedNodeColor(affiliate.details)}
+              strokeWidth={on ? 1.5 : 1} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" opacity={on ? 0.9 : active ? 0.08 : 0.4} />;
           })}
         </g>
 
@@ -708,7 +731,7 @@ export function UnifiedSankeyChart({
           })}
         </g>
       </svg>
-      {filteredNodes.length === 0 && filtered && (
+      {nodes.length === 0 && filtered && (
         <div data-pan-disabled="true"
           className="absolute left-1/2 top-1/2 z-10 w-max max-w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-mirai-border bg-card p-4 text-center text-sm text-mirai-text-secondary">
           <p role="status">条件に合う項目がありません。</p>
@@ -717,7 +740,7 @@ export function UnifiedSankeyChart({
       )}
 
       {/* 図のツールチップは詳細パネル（z-25）より下に置く。パネルの上にかぶさってパネルの中身を隠さないように */}
-      {hovered && pointer && <UnifiedTooltip node={hovered} x={pointer.x} y={pointer.y} amountLabel={amountLabel} basis={basis} />}
+      {hovered && pointer && <UnifiedTooltip node={hovered} x={pointer.x} y={pointer.y} amountLabel={amountLabel} labels={columnLabels} affiliateYear={affiliateYear} />}
       {!hovered && hoveredTwin && pointer && <TwinConnectorTooltip twin={hoveredTwin} x={pointer.x} y={pointer.y} />}
       {!hovered && hoveredLink && pointer && <UnifiedLinkTooltip link={hoveredLink} x={pointer.x} y={pointer.y} />}
       {/* 検索クラスタ（検索・絞込・解除）。sm 未満は左上、sm 以上は右上（左上は表示数カードと設定） */}
@@ -733,7 +756,9 @@ export function UnifiedSankeyChart({
           filterOpen={filterOpen}
           onToggleFilter={onToggleFilterOpen}
           onApplyQuery={nameQuery => onFilterChange({ ...filter, nameQuery })}
-          filterFields={<UnifiedFilterFields filter={filter} onFilterChange={onFilterChange} ministryOptions={ministryOptions} />}
+          labels={columnLabels}
+          target={contractView ? '事業者・局' : undefined}
+          filterFields={contractView?.filterFields ?? <UnifiedFilterFields filter={filter} onFilterChange={onFilterChange} ministryOptions={ministryOptions} />}
           filterActive={hasActiveUnifiedFilter(filter)}
           // 解除 × は条件だけを戻す。表示オプション（ギア側）は保つ
           onClearFilter={() => onFilterChange({ ...UNIFIED_FILTER_DEFAULT, showNonRs: filter.showNonRs, includeCollapsedAccounts: filter.includeCollapsedAccounts })}
@@ -821,12 +846,14 @@ export function UnifiedSankeyChart({
                   意見を閉じた状態なら基金・外部の検査・概算要求の1行があってもスクロールしない。viewport.height はキャンバス領域の高さ
                   （窓の高さ − ヘッダー）。1366×768（約 700px）では 62% で上段を収め、720px 窓（約 650px）では下段のタブが数行しか見えなくなるので 50% に抑える。文字の大きさはラベル文字サイズ（fontPx）に連動して各セクションが決める */}
               <div id={compactMinistry ? 'ministry-overview' : undefined} hidden={compactMinistry && expandedMinistry !== selectedId}
-                className={cn('flex-shrink-0 overflow-y-auto p-4 pb-0', (isBudgetAccount || compactMinistry) && 'max-sm:pt-2')} style={{ maxHeight: sheetMode ? '35%' : viewport.height >= 900 ? '60%' : viewport.height >= 760 ? '55%' : viewport.height >= 680 ? '62%' : '50%' }}>
+                className={cn('overflow-y-auto p-4 pb-0', tabs.length > 0 ? 'flex-shrink-0' : 'min-h-0 flex-1', (isBudgetAccount || compactMinistry) && 'max-sm:pt-2')} style={{ maxHeight: tabs.length === 0 ? undefined : sheetMode ? '35%' : viewport.height >= 900 ? '60%' : viewport.height >= 760 ? '55%' : viewport.height >= 680 ? '62%' : '50%' }}>
                 <NodeFacts details={selectedDetails} />
                 {/* 事業（個別）: 事業の内容・当初予算の推移・予算の区分 */}
                 {selectedDetails.city && !selectedDetails.aggregated && (
                   <CityProgramSection program={selectedDetails.city} year={budgetYear} bureau={selectedDetails.rsMinistry} />
                 )}
+                {selectedDetails.vendor && <CityVendorSection key={selectedPanelNode.id} vendor={selectedDetails.vendor} year={budgetYear} />}
+                {selectedDetails.affiliate && <CityAffiliateSection affiliate={selectedDetails.affiliate} year={affiliateYear} />}
                 {selectedDetails.aggregated && (
                   <div className="text-xs text-mirai-text-subtle">表示数から溢れた {selectedDetails.aggregatedCount?.toLocaleString()} 件</div>
                 )}
@@ -1071,8 +1098,9 @@ function ZoomButton({ icon: Icon, title, onClick }: { icon: LucideIcon; title: s
 
 const ACCOUNT_TYPE_LABELS = UNIFIED_ACCOUNT_TYPE_LABELS;
 
-function UnifiedTooltip({ node, x, y, amountLabel, basis }: {
-  basis: UnifiedBasis;
+function UnifiedTooltip({ node, x, y, amountLabel, labels, affiliateYear }: {
+  affiliateYear: number;
+  labels: Record<UnifiedColumn, string>;
   node: MOFLayoutNode<UnifiedViewDetails>;
   x: number;
   y: number;
@@ -1083,7 +1111,7 @@ function UnifiedTooltip({ node, x, y, amountLabel, basis }: {
     <div className="pointer-events-none fixed z-20 max-w-md rounded border border-mirai-border bg-card px-3 py-2 shadow-soft" style={{ left: x + 12, top: y + 12 }}>
       {d?.column && (
         <div className="text-[11px] font-medium text-mirai-text-muted">
-          {unifiedColumnLabels(basis)[d.column]}
+          {labels[d.column]}
           {d.kind && d.kind !== 'rs' ? ` / ${UNIFIED_PROGRAM_KIND_LABELS[d.kind]}` : ''}
         </div>
       )}
@@ -1094,6 +1122,8 @@ function UnifiedTooltip({ node, x, y, amountLabel, basis }: {
       {d?.revenueKind === 'internal-transfer' && <div className="mt-1 text-xs text-mirai-text-subtle">他の会計や基金からの繰入（市全体の単純合計では重複を含む）</div>}
       {d?.aggregated && <div className="mt-1 text-xs text-mirai-text-subtle">表示数から溢れた {d.aggregatedCount} 件をまとめたもの</div>}
       {d?.column === 'program' && (!d.kind || d.kind === 'rs') && d.rsMinistry && <div className="mt-1 text-xs text-mirai-text-subtle">{d.rsMinistry}（{amountLabel}）</div>}
+      {d?.affiliate && <div className="mt-1 text-xs text-mirai-text-subtle">{affiliateYear}年度の決算の支払い。担当：{d.affiliate.bureau}</div>}
+      {d?.vendor && <div className="mt-1 text-xs text-mirai-text-subtle">契約 {d.vendor.count.toLocaleString()}件。契約期間全体の額</div>}
       {d?.city?.group && <div className="mt-1 text-xs text-mirai-text-subtle">まとまり: {d.city.group}</div>}
       {d?.sectionName && d.column === 'koumoku' && <div className="mt-1 text-xs text-mirai-text-subtle">項: {d.sectionName}</div>}
     </div>

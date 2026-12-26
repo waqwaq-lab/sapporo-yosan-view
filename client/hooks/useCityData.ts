@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { withBase } from '@/app/lib/site-url';
 
-/** 札幌市版: 静的に配る市のデータを1回だけ読む（2026-12-26 追加）。undefined=読み込み中、null=失敗 */
+/** 札幌市版: 静的に配る市のデータを1回だけ読む（2026-12-26 追加）。path が null の間は読まない。undefined=読み込み中、null=失敗 */
 const cache = new Map<string, unknown>();
-export function useCityData<T>(path: string): { data: T | null | undefined; retry: () => void } {
+export function useCityData<T>(path: string | null): { data: T | null | undefined; retry: () => void } {
   const [data, setData] = useState<T | null | undefined>(undefined);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (path === null) return;
     if (cache.has(path)) { setData(cache.get(path) as T); return; }
     const controller = new AbortController();
     setData(undefined);

@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { UNIFIED_COLUMN_LABELS } from '@/types/unified-budget';
+import { UNIFIED_COLUMN_LABELS, type UnifiedColumn } from '@/types/unified-budget';
 import { normalizeText, queryTerms } from '@/app/lib/unified-budget/node-search';
 import type { UnifiedViewNode } from '@/types/unified-budget-view';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
@@ -28,7 +28,12 @@ export function UnifiedSearch({
   onApplyQuery,
   filterActive = false,
   onClearFilter,
+  labels = UNIFIED_COLUMN_LABELS,
+  target = '事業・局・項',
 }: {
+  labels?: Record<UnifiedColumn, string>;
+  /** 何を探せるか（入力欄の案内） */
+  target?: string;
   nodes: UnifiedViewNode[];
   filterQuery: string;
   onSelect: (node: UnifiedViewNode) => void;
@@ -128,8 +133,8 @@ export function UnifiedSearch({
         <input
           type="search"
           value={query}
-          placeholder="事業・局・項を検索"
-          aria-label="事業や局、項を検索"
+          placeholder={`${target}を検索`}
+          aria-label={`${target}を検索`}
           onChange={e => {
             setQuery(e.target.value);
             setOpen(true);
@@ -198,7 +203,7 @@ export function UnifiedSearch({
                 className={cn('flex h-auto w-full items-baseline justify-between gap-2 rounded-md px-2 py-1 text-left text-xs font-normal hover:bg-mirai-surface', i === cursor && 'bg-mirai-surface-teal')}
               >
                 <span className="min-w-0 truncate text-mirai-text-secondary">
-                  <span className="mr-1 text-[10px] text-mirai-text-muted">{UNIFIED_COLUMN_LABELS[n.details.column]}</span>
+                  <span className="mr-1 text-[10px] text-mirai-text-muted">{labels[n.details.column]}</span>
                   {n.name}
                 </span>
                 <span className="shrink-0 tabular-nums text-mirai-text-muted">{formatBudgetFromYen(n.value)}</span>

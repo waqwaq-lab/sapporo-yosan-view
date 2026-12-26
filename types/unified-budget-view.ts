@@ -20,6 +20,10 @@ export interface UnifiedViewDetails extends Omit<UnifiedNode, 'id' | 'name' | 'v
   recipientTotal?: number;
   /** Outgoing spending flow, which can exceed the selected budget basis. */
   spendingFlow?: number;
+  /** 札幌市版: 出資団体の列のノード */
+  affiliate?: import('./city-pages').CityAffiliate;
+  /** 札幌市版: 「契約（局→事業者）」の図の事業者 */
+  vendor?: import('@/app/lib/city-vendors').CityVendor;
   column: UnifiedColumn;
   /** TopN から溢れた分をまとめたノードか */
   aggregated?: boolean;
@@ -253,12 +257,12 @@ export const UNIFIED_PRESET_COLUMNS: Record<UnifiedPreset, UnifiedColumn[]> = {
 };
 
 /**
- * 札幌市版の表示プリセット。支出先のデータが無いので、事業までの列だけにする。
+ * 札幌市版の表示プリセット。事業ごとの支出先は無いので、「統合」だけ右端に出資団体の列（決算・帯なし）を添える。
  * 「予算書のみ」は組織/勘定の列が無く「統合」と同じになるため置かない。
  */
 export const SAPPORO_PRESET_LABELS: Partial<Record<UnifiedPreset, string>> = { full: '統合', rs: '所管→事業', section: '項→目→事業' };
 export const SAPPORO_PRESET_COLUMNS: Record<UnifiedPreset, UnifiedColumn[]> = {
-  full: ['revenue', 'account', 'ministry', 'section', 'program'],
+  full: ['revenue', 'account', 'ministry', 'section', 'program', 'recipient'],
   rs: ['ministry', 'program'],
   mof: ['revenue', 'account', 'ministry', 'section', 'program'],
   section: ['section', 'koumoku', 'program'],
@@ -275,7 +279,7 @@ export const DEFAULT_UNIFIED_TOP_N: Record<UnifiedColumn, number> = {
   program: 40,
   'program-spending': 40,
   recipient: 60,
-  award: 60,
+  award: 40,
 };
 
 /** 集約ノードの名前に使う単位（「41項」のように件数で出す） */
@@ -288,8 +292,8 @@ export const UNIFIED_AGGREGATE_UNITS: Record<UnifiedColumn, string> = {
   koumoku: '目',
   program: '事業',
   'program-spending': '事業',
-  recipient: '支出先',
-  award: '件の落札',
+  recipient: '団体',
+  award: '事業者',
 };
 
 export const AGGREGATE_ID_PREFIX = '__others__';
