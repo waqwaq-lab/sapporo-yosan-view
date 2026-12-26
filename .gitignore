@@ -1,0 +1,68 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+/playwright-report/
+/test-results/
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env
+.env*.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# 展開後のデータ（dev / build の前に .gz から作る）
+/public/data/*.json
+
+# IDE
+.vscode/
+.idea/
+.claude/settings.local.json
+# Private Team Mirai design system skill (including local copies)
+/.claude/skills/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Python cache
+__pycache__/
+*.pyc
+
+# --- IGNORE ---
+docs/*ignore*
+docs/image*.png
+
+# editor backups and local worktrees
+.env~
+*.un~
+.worktrees/
+infra/terraform/*.tfplan
+/.next-*/
+debug.log
+

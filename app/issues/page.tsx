@@ -1,0 +1,138 @@
+import type { ReactNode } from 'react';
+import { AppHeader } from '@/components/navigation/AppHeader';
+import { LegalLinks } from '@/components/legal/LegalLinks';
+import { ExternalLink } from '@/components/legal/LegalDocument';
+import { IssueSimulator } from '@/client/components/city/IssueSimulator';
+import { pageMetadata } from '@/app/lib/page-metadata';
+import { CITIES, COMPARISONS, GAP_2035, ISSUES_DATES, ISSUE_SOURCES, OUTLOOK, REVIEW_CANDIDATES, REVISIONS } from '@/app/lib/city-issues';
+
+export const metadata = pageMetadata('/issues');
+
+const CARD = 'rounded-2xl border border-mirai-border bg-card p-5 sm:p-6';
+const NOTE = 'text-xs leading-relaxed text-mirai-text-subtle';
+const oku = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('ja-JP')}億円`;
+
+const PROBLEMS: readonly { title: string; body: ReactNode }[] = [
+  { title: '不足が広がる主な原因は、借金の返済です。', body: '2035年度までに、不足は381億円広がります。同じ期間に公債費（借金の返済）は374億円増え、市税などの一般財源は約100億円減る見込みです（ほかの経費は、合わせて約95億円減る見込みです）。市は、公債費が増える理由に、建設事業の増加と金利の上昇を挙げています。' },
+  { title: '借金が、計画で目指した水準を大きく上回る見込みです。', body: '建設のための借金の残高は、2024年3月の計画では、対策をしたうえでピークを9,129億円に抑えるとしていました。2026年1月の推計では、対策をしない場合のピークが1兆1,975億円です。対策の有無が違うため単純には比べられませんが、計画の水準に戻すには大きな見直しが要ります。' },
+  { title: 'このままでは、国の基準に触れるおそれがあります。', body: '市の推計では、実質公債費比率が2034年度に18%を超え、市債の発行に許可が要る団体になる可能性があります。2037年度には25%を超え、財政健全化計画が義務になる可能性があります。基金が尽きたあと、返済用の積立（減債基金）を不足の穴埋めに使った場合の推計です。' },
+  { title: '自前の収入が少なく、支出は多い構造です。', body: '20の政令市の中で、市民一人当たりの市税は18番目です。一方、福祉などの扶助費は2番目、除雪を含む維持補修費は最も多い額です。' },
+  { title: '自由に減らせる部分が小さいです。', body: '一般財源の90%は、職員費・公債費・扶助費と、除雪などそれに準じる経費です（市の分類、2026年度予算）。市民一人当たりの人件費は、すでに20市で最も少ない額です。' },
+];
+
+const PROPOSALS: readonly { title: string; body: string; city?: string }[] = [
+  { title: '建設事業を絞り、先に延ばす。', body: '毎年の建設費と市債の発行額に上限を決めます。老朽化した学校や清掃工場の更新を優先し、下の表の事業から時期と規模を見直します。', city: '2027年度のはじめの予算には、契約済みや着手済みの建設事業だけを入れ、政策の判断が要るものは選挙のあとの補正予算で検討するとしています。' },
+  { title: '建て替えに合わせて、学校をまとめる。', body: '市の施設は、全体では市民一人当たり2.86㎡で、20市の平均3.23㎡より少なめです。ただし学校は1.16㎡で、平均の1.07㎡や福岡市の0.95㎡より広めです（面積は2021年3月末）。統合や、ほかの施設との複合化を進めます。通学の距離への配慮が条件です。' },
+  { title: '事業に終わりの期限を付ける。', body: '期限が来たら効果を確かめ、確かめられない事業は縮小か廃止にします。補助金だけでなく、ほかの事業にも広げます。', city: '法律で決まったもの以外のすべての補助金に、終了か見直しの年度を決めるよう、各局に求めています。' },
+  { title: '利用者の負担を見直す。', body: '使用料や敬老パス（市の一般財源の負担は年38億円）が対象です。所得の低い人への配慮が条件です。' },
+  { title: '税収を育てる。', body: '企業誘致などに取り組みます。ただし、増えた市税の75%は地方交付税の計算に入るため、手元に残るのは原則25%ほどです。' },
+  { title: '基金の下限を決めて守る。', body: '貯金を使い切らないよう、残す額を先に決めます。除雪など、寒冷地に特有の費用への財政措置は国に求めます。' },
+];
+
+function Section({ id, title, lead, children }: { id: string; title: string; lead?: ReactNode; children: ReactNode }) {
+  return <section aria-labelledby={id} className="space-y-3">
+    <h2 id={id} className="scroll-mt-24 text-xl font-bold tracking-normal sm:text-2xl">{title}</h2>
+    {lead && <p className="text-sm leading-relaxed text-mirai-text-subtle">{lead}</p>}
+    {children}
+  </section>;
+}
+
+function Points({ items }: { items: readonly { title: string; body: ReactNode; city?: string }[] }) {
+  return <ol className={`${CARD} space-y-5`}>
+    {items.map((p, i) => <li key={p.title} className="flex gap-3">
+      <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-mirai-surface-teal text-sm font-bold text-primary-accent">{i + 1}</span>
+      <div className="min-w-0 text-sm leading-[1.9]"><h3 className="text-base font-bold">{p.title}</h3><p>{p.body}</p>
+        {p.city && <p className="mt-1 text-mirai-text-subtle"><b>市の動き（2026年10月）：</b>{p.city}</p>}</div>
+    </li>)}
+  </ol>;
+}
+
+/** 「問題と対応案」。このページだけは作成者の評価・提案・試算を含む（2026-12-26 追加） */
+export default function IssuesPage() {
+  const { writtenOn, publishedOn, updatedOn, checkedOn } = ISSUES_DATES;
+  return <div className="flex min-h-screen flex-col bg-background text-mirai-text">
+    <AppHeader current="/issues" />
+    <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+      <header className="space-y-3">
+        <div className="rounded-2xl bg-mirai-gradient p-5 md:p-8 lg:p-10">
+          <p className="text-sm font-bold">問題と対応案</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-normal [word-break:auto-phrase] sm:text-3xl/10">借金の指標は良いが、貯金が尽きる見通し</h1>
+          <p className="mt-2 text-sm font-medium leading-relaxed sm:text-[15px]">札幌市は毎年の不足を、貯金にあたる基金で埋めています。市の推計では、対策をしないと2031年度に使える基金がなくなります。福岡市・大阪市と比べると、先行きがいちばん厳しいと評価します。</p>
+        </div>
+        <div className={`${CARD} text-sm leading-relaxed`}>
+          <p><b>このページは分析です。</b>ほかの画面は市の資料の数字を整理したものですが、ここには作成者の評価、対応案、概算が入っています。概算には「試算」と書きました。札幌市の見解ではありません。</p>
+          <p className="mt-2 text-xs text-mirai-text-subtle">書いた日：{writtenOn}{publishedOn && `　公開日：${publishedOn}`}{updatedOn && `　更新日：${updatedOn}`}　資料を確認した日：{checkedOn}</p>
+        </div>
+      </header>
+
+      <Section id="outlook" title="不足は10年で210億円から591億円へ" lead="札幌市が2026年1月に公表した推計で、対策をしない場合の一般会計の収支不足です。">
+        <div className={CARD}>
+          <ul className="space-y-1.5 text-sm tabular-nums">
+            {OUTLOOK.map(o => <li key={o.year}>
+              {o.year === 2031 && <p className="mb-1.5 mt-2 border-t border-dashed border-mirai-text-muted pt-1.5 text-xs font-bold">ここから、使える基金の残高がマイナスになる計算です</p>}
+              <div className="grid grid-cols-[5em_minmax(0,1fr)_5em] items-center gap-2"><span>{o.year}年度</span>
+                <span className="block h-4 rounded-r bg-primary" style={{ width: `${o.gap / GAP_2035 * 100}%` }} aria-hidden="true" /><b className="text-right">{oku(o.gap)}</b></div>
+            </li>)}
+          </ul>
+          <details className="mt-4 text-sm"><summary className="cursor-pointer font-bold text-primary-accent">公債費と基金の残高も表で見る</summary>
+            <div className="overflow-x-auto"><table className="mt-2 w-full whitespace-nowrap text-right tabular-nums">
+              <thead><tr className="border-b border-mirai-border text-xs"><th scope="col" className="py-1.5 text-left">年度</th><th scope="col" className="px-2">収支不足</th><th scope="col" className="px-2">公債費</th><th scope="col">使える基金</th></tr></thead>
+              <tbody>{OUTLOOK.map(o => <tr key={o.year} className="border-b border-border"><th scope="row" className="py-1.5 text-left font-normal">{o.year}</th><td className="px-2">{oku(o.gap)}</td><td className="px-2">{oku(o.debt)}</td><td>{oku(o.fund)}</td></tr>)}</tbody>
+            </table></div>
+            <p className={`mt-2 ${NOTE}`}>公債費は一般財源の分です。使える基金は、財政調整基金と、まちづくり推進基金・土地開発基金の現金分の合計で、年度末の残高です。</p>
+          </details>
+        </div>
+        <div className={`${CARD} text-sm leading-[1.9]`}><h3 className="text-base font-bold">推計のあとに分かったこと（2026年10月）</h3>
+          <p>2026年度末の使える基金は、推計の780億円から865億円へ、85億円よくなる見込みです。それでも市は、2031年度に基金がなくなるおそれがあるとしています。2025年度の決算では、財政調整基金の取り崩しが過去最大の81億円でした。</p></div>
+      </Section>
+
+      <Section id="problems" title="問題点"><Points items={PROBLEMS} /></Section>
+
+      <Section id="proposals" title="対応案（優先する順）" lead="順番と内容は、作成者の考えです。"><Points items={PROPOSALS} />
+        <div className={CARD}><h3 className="text-base font-bold">時期や規模を見直す候補</h3>
+          <div className="overflow-x-auto"><table className="mt-2 w-full min-w-[30rem] text-left text-sm">
+            <thead><tr className="border-b border-mirai-border text-xs"><th scope="col" className="py-2">事業</th><th scope="col" className="px-3 text-right">10年の合計</th><th scope="col">市の推計での扱い</th></tr></thead>
+            <tbody>{REVIEW_CANDIDATES.map(r => <tr key={r.name} className="border-b border-border"><th scope="row" className="py-2 font-bold">{r.name}</th><td className="whitespace-nowrap px-3 text-right tabular-nums">{oku(r.total)}</td><td>{r.status}</td></tr>)}</tbody>
+          </table></div>
+          <p className={`mt-2 ${NOTE}`}>市の推計表の2026〜2035年度の合計です。国の補助金や市債を含む事業費で、市の一般財源の負担額ではありません。「見直す候補」としたのは作成者の判断です。</p></div>
+      </Section>
+
+      <Section id="simulation" title="どこまで減らせば足りるか（試算）" lead={`つまみを動かすと、2035年度の不足${GAP_2035}億円がどれだけ残るかが変わります。`}>
+        <div className={CARD}><IssueSimulator />
+          <details className="mt-5 text-sm"><summary className="cursor-pointer font-bold text-primary-accent">計算の前提</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-mirai-text-subtle">
+              <li>建設費：市の推計額を一律に減らした場合です。財源に占める割合は市債54%、一般財源19%（どちらも市の推計から計算）。市債は利率3.54%、30年の元利均等で返すと置きました。返済額が減ると地方交付税も減りますが、それを引いていないため、効果は多めです。</li>
+              <li>その他の経費：2026年度予算の「その他一般経費」817億円、「指定管理委託料」154億円、「その他政策経費」338億円の合計です。</li>
+              <li>使用料：2024年度決算の110.6億円に、利用が減らないと置いて掛けました。</li>
+              <li>市税：2026年度予算の3,987億円が9年間伸び、増えた分の25%が残ると置きました。物価や人件費の上昇は見込んでいません。</li>
+            </ul></details></div>
+      </Section>
+
+      <Section id="comparison" title="福岡市・大阪市との比較" lead="緑が札幌市です。上の3つは2025年度の決算、一人当たりの額は2024年度の普通会計決算を2025年1月1日の人口で割ったものです。順位は20の政令市の中での札幌市の位置です。">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{COMPARISONS.map(c => { const max = Math.max(...c.values); return <div key={c.title} className="rounded-2xl border border-mirai-border bg-card p-4">
+          <h3 className="text-sm font-bold">{c.title}</h3><p className={NOTE}>{c.note}</p>
+          <ul className="mt-2 space-y-1 text-sm tabular-nums">{c.values.map((v, i) => <li key={CITIES[i]} className={`grid grid-cols-[2.5em_minmax(0,1fr)_4.8em] items-center gap-2 ${i === 0 ? 'font-bold' : ''}`}><span>{CITIES[i]}</span>
+            <span aria-hidden="true" className={`block h-3 rounded-r ${i === 0 ? 'bg-primary' : 'bg-[#b1b1b1]'}`} style={{ width: `${v / max * 100}%` }} /><span className="text-right">{v.toFixed(c.digits)}{c.unit}</span></li>)}</ul>
+          <p className={`mt-2 ${NOTE}`}>札幌市は{c.rank}</p></div>; })}</div>
+        <div className={CARD}><dl className="space-y-3 text-sm leading-relaxed">
+          <div><dt className="font-bold">札幌市：借金は軽いが、これから重くなる</dt><dd>自前の収入も貯金も、3市で最も弱い状態です。</dd></div>
+          <div><dt className="font-bold">福岡市：借金は3市で最も重いが、改善中</dt><dd>公債費は、2025年度の912億円から2032年度の809億円へ減る見通しです。</dd></div>
+          <div><dt className="font-bold">大阪市：3市で最も体力がある</dt><dd>10年間、毎年52億〜260億円の不足を見込みますが、財政調整基金が約3,100億円あります。</dd></div>
+          </dl><p className={`mt-3 ${NOTE}`}>将来の推計は、市ごとに前提が違います。大阪市は税収の伸びを見込み、札幌市は見込んでいません。不足額をそのまま比べることはできません。</p>
+        </div>
+      </Section>
+
+      <Section id="unknown" title="確認できていないこと"><ul className={`${CARD} list-disc space-y-2 !pl-9 text-sm leading-relaxed`}>
+        <li>市の推計には、実施が決まっていない事業の仮の金額が入っています。2027年度以降の物価や人件費単価の上昇は見込んでいません。</li>
+        <li>市は2026年度に「見直しの方向性を示すことを検討する」としています。まとまった形で公表されたものは、2026年12月26日の時点では見つけられませんでした。</li>
+        <li>対応案が市民の暮らしに与える影響は、事業ごとには調べていません。</li>
+      </ul></Section>
+
+      <Section id="sources" title="出典と更新の記録"><div className={`${CARD} space-y-3 text-sm leading-relaxed`}>
+        {ISSUE_SOURCES.map(g => <div key={g.group}><h3 className="font-bold">{g.group}</h3><ul className="list-disc pl-5">{g.items.map(s => <li key={s.url}><ExternalLink href={s.url}>{s.title}</ExternalLink></li>)}</ul></div>)}
+        <div className="border-t border-mirai-border pt-3"><h3 className="font-bold">更新の記録</h3><ul>{REVISIONS.map(r => <li key={r.on + r.what}>{r.on}　{r.what}</li>)}</ul></div>
+      </div></Section>
+    </main>
+    <footer className="mt-4 bg-mirai-text px-4 py-6 text-xs leading-relaxed text-white sm:px-6 lg:px-8"><div className="mx-auto max-w-6xl"><LegalLinks /></div></footer>
+  </div>;
+}

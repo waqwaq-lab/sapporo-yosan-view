@@ -1,0 +1,846 @@
+{
+  "modelVersion": "2026-09-17.1",
+  "reproduction": {
+    "formSha256": "5056224653e78b5540c4acf61586afc6f7e622d25b06c0466bcf27193ec41ba5",
+    "recordsSha256": "08b8fee8321360e34c5e62841c19dcecd96635f452b924e136e0caa895389aee"
+  },
+  "form": {
+    "dataset": "latest",
+    "horizon": 5,
+    "inputs": {
+      "capital": 1.18,
+      "labour": 1.08,
+      "energy": 1.12,
+      "materials": 1.2
+    },
+    "longRun": {
+      "years": 30,
+      "realGrowth": 0.01,
+      "inflation": 0.02,
+      "rate": 0.03,
+      "realization": 0.5
+    },
+    "loads": {},
+    "resource": {
+      "mode": "estimated",
+      "loadScale": 1,
+      "spendingShare": 0.6,
+      "priceIndex": 1.2,
+      "electricityPrice": 20,
+      "loadFactor": 0.6,
+      "coincidence": 1,
+      "operatingOutputRatio": 0.5,
+      "region": "demand-share"
+    },
+    "corporateShare": 0.25,
+    "supply": {
+      "public-investment": {
+        "kind": "capital",
+        "additionality": 0.5,
+        "lag": 2,
+        "depreciation": 0.03,
+        "lifetime": 40,
+        "yield": 0.122,
+        "unitCost": 1.2,
+        "employment": 0,
+        "serviceShare": 1,
+        "realizationRate": 0.5,
+        "rampYears": 3,
+        "referenceOverlap": 0.5
+      },
+      "rd": {
+        "kind": "research",
+        "additionality": 0.5,
+        "lag": 3,
+        "depreciation": 0.15,
+        "lifetime": 20,
+        "yield": 0.3,
+        "unitCost": 1,
+        "employment": 0
+      },
+      "education": {
+        "kind": "education",
+        "additionality": 0.5,
+        "lag": 4,
+        "depreciation": 0.02,
+        "lifetime": 35,
+        "yield": 0.09,
+        "unitCost": 1500000,
+        "employment": 0.8
+      },
+      "childcare": {
+        "kind": "childcare",
+        "additionality": 0.5,
+        "lag": 0,
+        "depreciation": 0,
+        "lifetime": 1,
+        "yield": 0.188,
+        "unitCost": 2000000,
+        "employment": 0.8
+      },
+      "grid": {
+        "kind": "grid",
+        "additionality": 0.5,
+        "lag": 5,
+        "depreciation": 0.02,
+        "lifetime": 40,
+        "yield": 0.028120516499282648,
+        "unitCost": 1,
+        "employment": 0,
+        "maintenanceRate": 0.01,
+        "maintenanceImportShare": 0.2,
+        "generationOverlapShare": 1
+      }
+    },
+    "trade": {
+      "selected": "semiconductors",
+      "industry": {
+        "income-tax": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "resident-tax": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "consumption-tax": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "social-insurance": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "cash": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "public-investment": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "defence": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "healthcare": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "childcare": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "education": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "rd": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "semiconductors": {
+          "annualSalesPerInvestment": 0.8946910448817695,
+          "capexImportShare": null,
+          "exportShare": 0.6915412693682956,
+          "domesticReplacementShare": 0.5973893385838256,
+          "operatingImportShare": 0.1928650497213598,
+          "lag": 3,
+          "lifetime": 15,
+          "additionality": 0.5,
+          "depreciation": 0.1
+        },
+        "grid": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        },
+        "generation": {
+          "annualSalesPerInvestment": null,
+          "capexImportShare": null,
+          "exportShare": 0.5,
+          "domesticReplacementShare": 0.5,
+          "operatingImportShare": 0.25,
+          "lag": 3,
+          "lifetime": 10
+        }
+      },
+      "power": {
+        "technology": "solar",
+        "capexPerKw": 176000,
+        "capacityFactor": 0.183,
+        "lag": 1,
+        "curtailment": 0,
+        "thermalReplacement": 0.8,
+        "displacedFuelYenPerKwh": 9,
+        "operatingImportYenPerKwh": 0,
+        "capexImportShare": null,
+        "firmShare": 0.1
+      }
+    },
+    "policySettings": {
+      "income-tax": {
+        "kind": "permanent",
+        "duration": 3
+      },
+      "resident-tax": {
+        "kind": "permanent",
+        "duration": 3
+      },
+      "consumption-tax": {
+        "kind": "permanent",
+        "duration": 3
+      },
+      "social-insurance": {
+        "kind": "permanent",
+        "duration": 3
+      },
+      "cash": {
+        "kind": "temporary",
+        "duration": 3
+      },
+      "public-investment": {
+        "kind": "growth",
+        "duration": 3
+      },
+      "defence": {
+        "kind": "temporary",
+        "duration": 3
+      },
+      "healthcare": {
+        "kind": "temporary",
+        "duration": 3
+      },
+      "childcare": {
+        "kind": "permanent",
+        "duration": 3
+      },
+      "education": {
+        "kind": "growth",
+        "duration": 3
+      },
+      "rd": {
+        "kind": "growth",
+        "duration": 3
+      },
+      "semiconductors": {
+        "kind": "growth",
+        "duration": 3
+      },
+      "grid": {
+        "kind": "growth",
+        "duration": 3
+      },
+      "generation": {
+        "kind": "growth",
+        "duration": 3
+      }
+    },
+    "rateShock": 0,
+    "energyShock": 0,
+    "stresses": {
+      "importPrice": false,
+      "energyPrice": false,
+      "rate": false
+    },
+    "calibration": {
+      "taxRevenueElasticity": 1.3,
+      "taxCollectionLag": 0,
+      "socialContributionElasticity": 1,
+      "demographics": {
+        "mode": "included",
+        "labourElasticity": 0.55,
+        "fertilityPerGdpPoint": 0.1,
+        "fertilityIncomeElasticity": 0.2,
+        "ageingShare": 0.531,
+        "childBenefitShare": 0.054
+      },
+      "productionModel": "leontief",
+      "gapDemandSensitivity": 3,
+      "gapPriceSensitivity": 5,
+      "gapInflationSlope": 0.05,
+      "structuralUnemployment": 0.025,
+      "inflationRule": "peak",
+      "consumptionTax": {
+        "revenuePerPoint": 3500000000000,
+        "cpiShare": 0.85,
+        "baseRate": 0.1,
+        "passThrough": 1,
+        "referenceDirectCpi": 0.78,
+        "referenceDirectDeflator": 0.5
+      },
+      "electricity": {
+        "generationTwh": 991.1,
+        "thermalShare": 0.675,
+        "demandGrowth": 0.005,
+        "peakGrowth": 0.004,
+        "nonThermalDecline": 0,
+        "plannedNonThermalTwh": 0,
+        "fuelImportYenPerKwh": 9,
+        "marginalThermalShare": 1
+      },
+      "referenceModel": "ef2026",
+      "multiplierScale": 1,
+      "hoursElasticity": 0,
+      "participationElasticity": 0,
+      "netLabourIncomeShare": 0.4,
+      "employeeReliefShare": 0.5,
+      "employerDemandElasticity": 0,
+      "employerLabourCostShare": 0.55,
+      "baselineRealGrowth": 0.01,
+      "baselineInflation": 0.02,
+      "marketRate": 0.02,
+      "newDebtMaturity": 10,
+      "stockFlowAdjustmentRatio": 0,
+      "overflowImportShare": 0.4,
+      "inflationPassThrough": 1.4,
+      "inflationPersistence": 0.25,
+      "energyPricePassThrough": 0.25,
+      "investmentDepreciation": 0.03,
+      "goodsImportShare": 0.75,
+      "energyDomesticPricePassThrough": 0.5,
+      "expenditurePriceIndexation": 1,
+      "capacityPriceSensitivity": 0.005,
+      "capacityPressureStart": 0.85,
+      "referenceCapacityRatio": 1.1,
+      "essentialImportShare": 0.25,
+      "wageInflationPassThrough": 0.8,
+      "cesSigma": 0.8,
+      "weights": {
+        "capital": 0.3,
+        "labour": 0.4,
+        "energy": 0.15,
+        "materials": 0.15
+      },
+      "cobbWeights": {
+        "capital": 0.35,
+        "labour": 0.5,
+        "energy": 0.15
+      },
+      "searchCap": 100000000000000,
+      "searchStep": 1000000000000,
+      "searchTolerance": 10000000000,
+      "reserveShare": 0
+    },
+    "gap": 0.7,
+    "inflation": 1.9,
+    "construction": 94,
+    "firmCapacity": 187.29000000000002,
+    "amounts": {
+      "income-tax": 0,
+      "resident-tax": 0,
+      "consumption-tax": 0,
+      "social-insurance": 5,
+      "cash": 0,
+      "public-investment": 0,
+      "defence": 2,
+      "healthcare": 0,
+      "childcare": 2,
+      "education": 0,
+      "rd": 3,
+      "semiconductors": 0,
+      "grid": 3,
+      "generation": 0
+    },
+    "thresholds": {
+      "debt": 2.8,
+      "interestGdp": 0.065,
+      "interestTax": 0.3,
+      "gfn": 0.45,
+      "inflation": 0.025,
+      "capacity": 0.995,
+      "labour": 1.25,
+      "sector": 1,
+      "energy": 0.95,
+      "external": 0.3
+    }
+  },
+  "cpi": [
+    {
+      "limit": 0.02,
+      "maximum": 0,
+      "afterDeduction": 0,
+      "status": "baseline-violated",
+      "binding": "物価"
+    },
+    {
+      "limit": 0.025,
+      "maximum": 16781250000000,
+      "afterDeduction": 16781250000000,
+      "status": "boundary",
+      "binding": "物価"
+    },
+    {
+      "limit": 0.03,
+      "maximum": 27445312500000,
+      "afterDeduction": 27445312500000,
+      "status": "boundary",
+      "binding": "産業別能力"
+    },
+    {
+      "limit": 0.035,
+      "maximum": 27445312500000,
+      "afterDeduction": 27445312500000,
+      "status": "boundary",
+      "binding": "産業別能力"
+    }
+  ],
+  "reserveRule": {
+    "method": "stress-scenarios",
+    "share": 0,
+    "scenarios": []
+  },
+  "stress": [
+    {
+      "id": "importPrice",
+      "label": "輸入物価 +3%",
+      "amount": 2257812500000,
+      "status": "boundary",
+      "binding": "物価（輸入物価+3%込み）",
+      "selected": false
+    },
+    {
+      "id": "energyPrice",
+      "label": "輸入エネルギー価格 +20%",
+      "amount": 15343750000000,
+      "status": "boundary",
+      "binding": "物価",
+      "selected": false
+    },
+    {
+      "id": "rate",
+      "label": "借換金利 +100bp",
+      "amount": 16781250000000,
+      "status": "boundary",
+      "binding": "物価",
+      "selected": false
+    }
+  ],
+  "initial": {
+    "year": 0,
+    "baseCalendarYear": 2026,
+    "macro": {
+      "nominalGdp": 689200000000000,
+      "realGdp": 689200000000000,
+      "potentialGdp": 684409136047666.4,
+      "inflation": 0.019,
+      "coreInflation": 0.018,
+      "expectedInflation": 0.02,
+      "nominalWageGrowth": 0.03,
+      "realGrowth": 0.016096256256000085,
+      "nominalGrowth": 0.05302281656099961
+    },
+    "fiscal": {
+      "primaryBalance": -10338000000000,
+      "structuralPrimaryBalance": -11925227600000,
+      "taxRevenue": 226746800000000,
+      "taxes": 136461600000000,
+      "socialContributions": 90285200000000,
+      "primaryExpenditure": 245355200000000,
+      "interestPayments": 11716400000000,
+      "interestRevenue": 9648799999999.998,
+      "otherPrimaryRevenue": 8270399999999.979,
+      "grossDebt": 1399765200000000,
+      "financialAssets": 483129200000000.06,
+      "netDebt": 916636000000000,
+      "liquidFinancialAssets": 137840000000000,
+      "liquidityAdjustedNetDebt": 1261925200000000.2
+    },
+    "debtPortfolio": [
+      {
+        "principal": 181840871188997.72,
+        "coupon": 0.008699422914708802,
+        "maturityYear": 1
+      },
+      {
+        "principal": 135131694462140.86,
+        "coupon": 0.008319001061915427,
+        "maturityYear": 2
+      },
+      {
+        "principal": 103155419771476.7,
+        "coupon": 0.007859918747426425,
+        "maturityYear": 3
+      },
+      {
+        "principal": 106346365892801.4,
+        "coupon": 0.007918131312528977,
+        "maturityYear": 4
+      },
+      {
+        "principal": 109246437178097.55,
+        "coupon": 0.0079680876633648,
+        "maturityYear": 5
+      },
+      {
+        "principal": 80816483035540.06,
+        "coupon": 0.0073236500218403465,
+        "maturityYear": 6
+      },
+      {
+        "principal": 86747745850414.38,
+        "coupon": 0.007492967188506563,
+        "maturityYear": 7
+      },
+      {
+        "principal": 79258080367470.67,
+        "coupon": 0.007274959082126124,
+        "maturityYear": 8
+      },
+      {
+        "principal": 79339066400703.69,
+        "coupon": 0.007277536539323021,
+        "maturityYear": 9
+      },
+      {
+        "principal": 80757575337557.48,
+        "coupon": 0.007321843676416987,
+        "maturityYear": 10
+      },
+      {
+        "principal": 20738980519863.19,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 11
+      },
+      {
+        "principal": 20509712916258.33,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 12
+      },
+      {
+        "principal": 19921214408098.5,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 13
+      },
+      {
+        "principal": 23501857608384.863,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 14
+      },
+      {
+        "principal": 22746084376821.15,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 15
+      },
+      {
+        "principal": 21138029557424.387,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 16
+      },
+      {
+        "principal": 21628862765982.99,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 17
+      },
+      {
+        "principal": 21228656785089.89,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 18
+      },
+      {
+        "principal": 21967847162229.707,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 19
+      },
+      {
+        "principal": 16385113526090.287,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 20
+      },
+      {
+        "principal": 11488640109656.254,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 21
+      },
+      {
+        "principal": 9957618433775.174,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 22
+      },
+      {
+        "principal": 10122386446626.607,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 23
+      },
+      {
+        "principal": 12212500987648.393,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 24
+      },
+      {
+        "principal": 12681641508733.867,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 25
+      },
+      {
+        "principal": 13130149873733.791,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 26
+      },
+      {
+        "principal": 13045500186616.436,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 27
+      },
+      {
+        "principal": 12692246822609.617,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 28
+      },
+      {
+        "principal": 12033271183148.209,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 29
+      },
+      {
+        "principal": 9353694014523.342,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 30
+      },
+      {
+        "principal": 2102069622118.0857,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 31
+      },
+      {
+        "principal": 2561568948771.0596,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 32
+      },
+      {
+        "principal": 4077839597170.4146,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 33
+      },
+      {
+        "principal": 3947876296220.3076,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 34
+      },
+      {
+        "principal": 4428393426736.133,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 35
+      },
+      {
+        "principal": 4293031056903.8257,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 36
+      },
+      {
+        "principal": 4329089124081.378,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 37
+      },
+      {
+        "principal": 1853616041592.5476,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 38
+      },
+      {
+        "principal": 1758843100321.0676,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 39
+      },
+      {
+        "principal": 1289124107569.3928,
+        "coupon": 0.009800000000000005,
+        "maturityYear": 40
+      }
+    ],
+    "production": {
+      "inputs": {
+        "capital": 1.18,
+        "labour": 1.08,
+        "energy": 1.12,
+        "materials": 1.2
+      },
+      "tfp": 1,
+      "labourProductivity": 1
+    },
+    "labour": {
+      "labourForce": 70190000,
+      "employment": 68500000,
+      "unemployment": 1690000,
+      "hoursWorked": 1700,
+      "participation": 0.641,
+      "wageGrowth": 0.03,
+      "sectorUtilization": {
+        "general": 0.87,
+        "construction": 0.94,
+        "healthcare": 0.92,
+        "research": 0.8,
+        "electronics": 0.88,
+        "electricity": 0.89
+      }
+    },
+    "energy": {
+      "primaryDemand": 100,
+      "domesticSupply": 16.3,
+      "importedEnergy": 83.7,
+      "fossilFuelImportDependency": 0.95,
+      "firmCapacity": 187.29000000000002,
+      "peakDemand": 159.62,
+      "reserveMargin": 0.17334920436035595,
+      "importBill": 20938620000000.004,
+      "renewableInstalledCapacity": 100,
+      "renewableFirmContribution": 20
+    },
+    "external": {
+      "exports": 139402299999999.98,
+      "imports": 145066700000000,
+      "tradeBalance": -5664400000000.023,
+      "goodsBalance": -3660200000000.0117,
+      "servicesBalance": -2004200000000.0117,
+      "primaryIncomeBalance": 38603199999999.95,
+      "secondaryIncomeBalance": -4252000000000,
+      "currentAccount": 28686800000000,
+      "niip": 561087000000000,
+      "termsOfTrade": 1,
+      "essentialImports": 40000000000000
+    },
+    "resilience": {}
+  },
+  "baselineSensitivity": [
+    {
+      "inflation": 0.01,
+      "amount": 27445312500000,
+      "status": "boundary",
+      "current": false,
+      "binding": [
+        "産業別能力"
+      ]
+    },
+    {
+      "inflation": 0.015,
+      "amount": 27445312500000,
+      "status": "boundary",
+      "current": false,
+      "binding": [
+        "産業別能力"
+      ]
+    },
+    {
+      "inflation": 0.018,
+      "amount": 23664062500000,
+      "status": "boundary",
+      "current": false,
+      "binding": [
+        "物価"
+      ]
+    },
+    {
+      "inflation": 0.02,
+      "amount": 16781250000000,
+      "status": "boundary",
+      "current": true,
+      "binding": [
+        "物価"
+      ]
+    },
+    {
+      "inflation": 0.022,
+      "amount": 9929687500000,
+      "status": "boundary",
+      "current": false,
+      "binding": [
+        "物価"
+      ]
+    },
+    {
+      "inflation": 0.025,
+      "amount": 0,
+      "status": "baseline-violated",
+      "current": false,
+      "binding": [
+        "物価"
+      ]
+    }
+  ],
+  "taxElasticitySensitivity": [
+    {
+      "elasticity": 1,
+      "debtGdp": 1.962087286716025,
+      "taxRevenue": 256649773671158.12
+    },
+    {
+      "elasticity": 1.1,
+      "debtGdp": 1.9522814546878338,
+      "taxRevenue": 258920491241706.2
+    },
+    {
+      "elasticity": 1.2,
+      "debtGdp": 1.9423678178403592,
+      "taxRevenue": 261223953178199.25
+    },
+    {
+      "elasticity": 1.3,
+      "debtGdp": 1.9323451039323811,
+      "taxRevenue": 263560631663314.44
+    },
+    {
+      "elasticity": 1.7,
+      "debtGdp": 1.8911374775212308,
+      "taxRevenue": 273249195130507.38
+    }
+  ]
+}
