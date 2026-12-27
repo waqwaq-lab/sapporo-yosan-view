@@ -18,10 +18,10 @@ test('問題と対応案: 試算は、何もしなければ不足がそのまま
   assert.ok(base.left < GAP_2035 && strong.left < base.left && strong.left >= 0);
 });
 
-test('問題と対応案: 日付・更新の記録・出典があり、主なビューの基金の次に出る', () => {
+test('問題と対応案: 日付・更新の記録・出典があり、主なビューの先頭に出る', () => {
   assert.match(ISSUES_DATES.writtenOn, /^\d{4}年\d{1,2}月\d{1,2}日$/);
   assert.ok(REVISIONS.length > 0 && COMPARISONS.length === 9);
   assert.ok(ISSUE_SOURCES.flatMap(g => g.items).every(s => /^https:\/\/www\.(city\.(sapporo|osaka\.lg|fukuoka\.lg)|soumu\.go)\.jp\//.test(s.url)));
   assert.deepEqual(SECONDARY_PAGES.map(p => p.href), ['/affiliates']);
-  assert.deepEqual(PRIMARY_PAGES.slice(-3).map(p => p.href), ['/funds', '/issues', '/analyze']);
+  assert.deepEqual(PRIMARY_PAGES.map(p => p.href), ['/issues', '/budget-sankey', '/project-bubble', '/quality', '/vendors', '/funds', '/analyze']);
 });
