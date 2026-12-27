@@ -1,15 +1,16 @@
 /**
- * 「問題と対応案」（/issues）の数字と試算（2026-12-26 追加）。
+ * 「課題と対応」（/issues）の数字と試算（2026-12-26 追加）。
  * このページだけは作成者の評価と試算を含む。ほかの画面のデータとは混ぜない。
  * 数字は 2026-12-26 に出典の原本と照合した。直すときは REVISIONS に日付と内容を書き足す。
  */
 
 /** 記事の日付。公開するときに publishedOn を、直したときに updatedOn を入れる */
 export const ISSUES_DATES: { writtenOn: string; publishedOn: string | null; updatedOn: string | null; checkedOn: string } = {
-  writtenOn: '2026年12月26日', publishedOn: '2026年12月26日', updatedOn: null, checkedOn: '2026年12月26日',
+  writtenOn: '2026年12月26日', publishedOn: '2026年12月26日', updatedOn: '2026年12月27日', checkedOn: '2026年12月26日',
 };
 export const REVISIONS: readonly { on: string; what: string }[] = [
   { on: '2026年12月26日', what: 'はじめて書きました。' },
+  { on: '2026年12月27日', what: '画面の名前を「問題と対応案」から「課題と対応」に変えました。内容は変えていません。' },
 ];
 
 /** 市の「今後10年間の財政推計」（2026年1月）5ページ。対策をしない場合の一般財源、億円 */

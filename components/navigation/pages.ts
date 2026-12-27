@@ -8,7 +8,7 @@
  */
 interface NavPage { href: string; label: string; navLabel: string; prototype: boolean; description: string; primary: boolean; secondary: boolean }
 export const PAGES = [
-  { href: '/issues', label: '問題と対応案', navLabel: '問題と対応案', prototype: false, description: '札幌市の財政の問題点と対応案。この画面だけは、作成者の評価と試算を含む', primary: true, secondary: false },
+  { href: '/issues', label: '課題と対応', navLabel: '課題と対応', prototype: false, description: '札幌市の財政の問題点と対応案。この画面だけは、作成者の評価と試算を含む', primary: true, secondary: false },
   { href: '/budget-sankey', label: 'サンキー図', navLabel: 'サンキー図', prototype: false, description: '札幌市の当初予算を、歳入から会計・局・項・事業までひとつながりで追う', primary: true, secondary: false },
   { href: '/project-bubble', label: 'バブルチャート', navLabel: 'バブル図', prototype: false, description: '市の事業評価調書665件を内容の近さで配置し、局・実施方法や決算の大きさを切り替えて比較する', primary: true, secondary: false },
   { href: '/quality', label: '評価一覧', navLabel: '評価一覧', prototype: false, description: '市の事業評価調書665件の目標・指標・予算と決算・見直しを、事業ごとに一覧で見る', primary: true, secondary: false },

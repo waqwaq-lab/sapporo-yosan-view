@@ -47,7 +47,7 @@ function Points({ items }: { items: readonly { title: string; body: ReactNode; c
   </ol>;
 }
 
-/** 「問題と対応案」。このページだけは作成者の評価・提案・試算を含む（2026-12-26 追加） */
+/** 「課題と対応」。このページだけは作成者の評価・提案・試算を含む（2026-12-26 追加） */
 export default function IssuesPage() {
   const { writtenOn, publishedOn, updatedOn, checkedOn } = ISSUES_DATES;
   return <div className="flex min-h-screen flex-col bg-background text-mirai-text">
@@ -55,7 +55,7 @@ export default function IssuesPage() {
     <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
       <header className="space-y-3">
         <div className="rounded-2xl bg-mirai-gradient p-5 md:p-8 lg:p-10">
-          <p className="text-sm font-bold">問題と対応案</p>
+          <p className="text-sm font-bold">課題と対応</p>
           <h1 className="mt-1 text-2xl font-bold tracking-normal [word-break:auto-phrase] sm:text-3xl/10">借金の指標は良いが、貯金が尽きる見通し</h1>
           <p className="mt-2 text-sm font-medium leading-relaxed sm:text-[15px]">札幌市は毎年の不足を、貯金にあたる基金で埋めています。市の推計では、対策をしないと2031年度に使える基金がなくなります。福岡市・大阪市と比べると、先行きがいちばん厳しいと評価します。</p>
         </div>
