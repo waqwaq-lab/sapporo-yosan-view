@@ -4,6 +4,7 @@ import { LegalLinks } from '@/components/legal/LegalLinks';
 import { ExternalLink } from '@/components/legal/LegalDocument';
 import { IssueSimulator } from '@/client/components/city/IssueSimulator';
 import { pageMetadata } from '@/app/lib/page-metadata';
+import { COUNCIL_CHECKED_ON, COUNCIL_ENTRIES, COUNCIL_SITE, councilBillUrl, type CouncilEntry, type CouncilKey } from '@/app/lib/council-bills';
 import { CITIES, COMPARISONS, GAP_2035, ISSUES_DATES, ISSUE_SOURCES, OUTLOOK, REVIEW_CANDIDATES, REVISIONS } from '@/app/lib/city-issues';
 
 export const metadata = pageMetadata('/issues');
@@ -20,13 +21,13 @@ const PROBLEMS: readonly { title: string; body: ReactNode }[] = [
   { title: '自由に減らせる部分が小さいです。', body: '一般財源の90%は、職員費・公債費・扶助費と、除雪などそれに準じる経費です（市の分類、2026年度予算）。市民一人当たりの人件費は、すでに20市で最も少ない額です。' },
 ];
 
-const PROPOSALS: readonly { title: string; body: string; city?: string }[] = [
-  { title: '建設事業を絞り、先に延ばす。', body: '毎年の建設費と市債の発行額に上限を決めます。老朽化した学校や清掃工場の更新を優先し、下の表の事業から時期と規模を見直します。', city: '2027年度のはじめの予算には、契約済みや着手済みの建設事業だけを入れ、政策の判断が要るものは選挙のあとの補正予算で検討するとしています。' },
-  { title: '建て替えに合わせて、学校をまとめる。', body: '市の施設は、全体では市民一人当たり2.86㎡で、20市の平均3.23㎡より少なめです。ただし学校は1.16㎡で、平均の1.07㎡や福岡市の0.95㎡より広めです（面積は2021年3月末）。統合や、ほかの施設との複合化を進めます。通学の距離への配慮が条件です。' },
-  { title: '事業に終わりの期限を付ける。', body: '期限が来たら効果を確かめ、確かめられない事業は縮小か廃止にします。補助金だけでなく、ほかの事業にも広げます。', city: '法律で決まったもの以外のすべての補助金に、終了か見直しの年度を決めるよう、各局に求めています。' },
-  { title: '利用者の負担を見直す。', body: '使用料や敬老パス（市の一般財源の負担は年38億円）が対象です。所得の低い人への配慮が条件です。' },
-  { title: '税収を育てる。', body: '企業誘致などに取り組みます。ただし、増えた市税の75%は地方交付税の計算に入るため、手元に残るのは原則25%ほどです。' },
-  { title: '基金の下限を決めて守る。', body: '貯金を使い切らないよう、残す額を先に決めます。除雪など、寒冷地に特有の費用への財政措置は国に求めます。' },
+const PROPOSALS: readonly { title: string; body: string; city?: string; council: CouncilKey }[] = [
+  { title: '建設事業を絞り、先に延ばす。', council: 'construction', body: '毎年の建設費と市債の発行額に上限を決めます。老朽化した学校や清掃工場の更新を優先し、下の表の事業から時期と規模を見直します。', city: '2027年度のはじめの予算には、契約済みや着手済みの建設事業だけを入れ、政策の判断が要るものは選挙のあとの補正予算で検討するとしています。' },
+  { title: '建て替えに合わせて、学校をまとめる。', council: 'schools', body: '市の施設は、全体では市民一人当たり2.86㎡で、20市の平均3.23㎡より少なめです。ただし学校は1.16㎡で、平均の1.07㎡や福岡市の0.95㎡より広めです（面積は2021年3月末）。統合や、ほかの施設との複合化を進めます。通学の距離への配慮が条件です。' },
+  { title: '事業に終わりの期限を付ける。', council: 'sunset', body: '期限が来たら効果を確かめ、確かめられない事業は縮小か廃止にします。補助金だけでなく、ほかの事業にも広げます。', city: '法律で決まったもの以外のすべての補助金に、終了か見直しの年度を決めるよう、各局に求めています。' },
+  { title: '利用者の負担を見直す。', council: 'fees', body: '使用料や敬老パス（市の一般財源の負担は、2026年度予算で38億円）が対象です。所得の低い人への配慮が条件です。敬老パスは、2026年4月に見直しが始まっています。対象は70歳以上から75歳以上に、利用者の負担は10〜24.3%から一律50%に、チャージの上限は年7万円から4万円に変わりました。2026年3月末までに持っていた人や申請を済ませた人には、経過措置があります。市は、5年後をめどに検証するとしています。' },
+  { title: '税収を育てる。', council: 'revenue', body: '企業誘致などに取り組みます。ただし、増えた市税の75%は地方交付税の計算に入るため、手元に残るのは原則25%ほどです。' },
+  { title: '基金の下限を決めて守る。', council: 'reserves', body: '貯金を使い切らないよう、残す額を先に決めます。除雪など、寒冷地に特有の費用への財政措置は国に求めます。' },
 ];
 
 function Section({ id, title, lead, children }: { id: string; title: string; lead?: ReactNode; children: ReactNode }) {
@@ -37,12 +38,24 @@ function Section({ id, title, lead, children }: { id: string; title: string; lea
   </section>;
 }
 
-function Points({ items }: { items: readonly { title: string; body: ReactNode; city?: string }[] }) {
+/** 対応案に関係する市議会の議案。題名を押すと、札幌市議会版（公開前は市の公式PDF）を新しいタブで開く */
+function CouncilBills({ entry }: { entry: CouncilEntry }) {
+  return <div className="mt-3 border-l-4 border-primary/40 pl-3">
+    <h4 className="text-sm font-bold">市議会での動き</h4>
+    <ul className="mt-1 space-y-2">{entry.bills.map(b => <li key={b.id} className="leading-relaxed">
+      <ExternalLink href={councilBillUrl(b)}>{b.title}</ExternalLink><span className="ml-2 inline-block text-xs text-mirai-text-subtle">{b.decided}</span>
+      <p className={NOTE}>{b.relation}</p></li>)}</ul>
+    {entry.note && <p className={`mt-2 ${NOTE}`}>{entry.note}</p>}
+  </div>;
+}
+
+function Points({ items }: { items: readonly { title: string; body: ReactNode; city?: string; council?: CouncilKey }[] }) {
   return <ol className={`${CARD} space-y-5`}>
     {items.map((p, i) => <li key={p.title} className="flex gap-3">
       <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-mirai-surface-teal text-sm font-bold text-primary-accent">{i + 1}</span>
       <div className="min-w-0 text-sm leading-[1.9]"><h3 className="text-base font-bold">{p.title}</h3><p>{p.body}</p>
-        {p.city && <p className="mt-1 text-mirai-text-subtle"><b>市の動き（2026年10月）：</b>{p.city}</p>}</div>
+        {p.city && <p className="mt-1 text-mirai-text-subtle"><b>市の動き（2026年10月）：</b>{p.city}</p>}
+        {p.council && <CouncilBills entry={COUNCIL_ENTRIES[p.council]} />}</div>
     </li>)}
   </ol>;
 }
@@ -89,6 +102,7 @@ export default function IssuesPage() {
       <Section id="problems" title="問題点"><Points items={PROBLEMS} /></Section>
 
       <Section id="proposals" title="対応案（優先する順）" lead="順番と内容は、作成者の考えです。"><Points items={PROPOSALS} />
+        <p className={NOTE}>「市議会での動き」は、2026年の議案・意見書など208件から、作成者が関係すると判断したものです（{COUNCIL_CHECKED_ON}に確認）。題名を押すと{COUNCIL_SITE ? '札幌市議会版（非公式）の議案ページ' : '市の公式の議案PDF'}が開きます。議案が対応案に賛成しているという意味ではありません。</p>
         <div className={CARD}><h3 className="text-base font-bold">時期や規模を見直す候補</h3>
           <div className="overflow-x-auto"><table className="mt-2 w-full min-w-[30rem] text-left text-sm">
             <thead><tr className="border-b border-mirai-border text-xs"><th scope="col" className="py-2">事業</th><th scope="col" className="px-3 text-right">10年の合計</th><th scope="col">市の推計での扱い</th></tr></thead>
@@ -126,6 +140,7 @@ export default function IssuesPage() {
         <li>市の推計には、実施が決まっていない事業の仮の金額が入っています。2027年度以降の物価や人件費単価の上昇は見込んでいません。</li>
         <li>市は2026年度に「見直しの方向性を示すことを検討する」としています。まとまった形で公表されたものは、2026年12月26日の時点では見つけられませんでした。</li>
         <li>対応案が市民の暮らしに与える影響は、事業ごとには調べていません。</li>
+        <li>市議会は、2026年の議案だけを調べました。議員の質問と市の答弁、2025年以前の議案は調べていません。</li>
       </ul></Section>
 
       <Section id="sources" title="出典と更新の記録"><div className={`${CARD} space-y-3 text-sm leading-relaxed`}>

@@ -11,6 +11,8 @@ export const ISSUES_DATES: { writtenOn: string; publishedOn: string | null; upda
 export const REVISIONS: readonly { on: string; what: string }[] = [
   { on: '2026年12月26日', what: 'はじめて書きました。' },
   { on: '2026年12月27日', what: '画面の名前を「問題と対応案」から「課題と対応」に変えました。内容は変えていません。' },
+  { on: '2026年12月27日', what: '対応案ごとに、関係する市議会の議案（市議会での動き）を足しました。' },
+  { on: '2026年12月27日', what: '敬老パスが2026年4月に見直されたことを書き足しました。' },
 ];
 
 /** 市の「今後10年間の財政推計」（2026年1月）5ページ。対策をしない場合の一般財源、億円 */
@@ -78,6 +80,14 @@ export const ISSUE_SOURCES: readonly { group: string; items: readonly { title: s
     { title: '令和9年度予算編成方針の概要（2026年10月）', url: 'https://www.city.sapporo.jp/documents/237807/r9yosanhenseihoshin_gaiyo.pdf' },
     { title: '令和9年度予算編成方針の本文（2026年10月14日）', url: 'https://www.city.sapporo.jp/documents/237807/r9yosanhenseihoshin_hon_bun.pdf' },
     { title: '市有建築物及びインフラ施設等の管理に関する基本的な方針（2024年3月改定）', url: 'https://www.city.sapporo.jp/documents/124162/shisetsukanri_kihonhoshin_1.pdf' },
+    { title: '（仮称）厚別南・青葉地区義務教育学校の検討状況', url: 'https://www.city.sapporo.jp/s322/180144.html' },
+    { title: '敬老優待乗車証制度の見直しについて', url: 'https://www.city.sapporo.jp/koreifukushi/ikigai/ikigai6.html' },
+    { title: '敬老優待乗車証（敬老パス）とは？', url: 'https://www.city.sapporo.jp/koreifukushi/korei_riyou.html' },
+    { title: '事業評価調書「敬老優待乗車証交付費」（見直し前後の割合と上限）', url: 'https://www.city.sapporo.jp/documents/213875/20251020385_1.pdf' },
+  ] },
+  { group: '札幌市議会', items: [
+    { title: '議案の一覧', url: 'https://www.city.sapporo.jp/gikai/s345/210390.html' },
+    { title: '議決の結果', url: 'https://www.city.sapporo.jp/gikai/s345/5907.html' },
   ] },
   { group: '総務省', items: [
     { title: '令和7年度の主要財政指標', url: 'https://www.soumu.go.jp/iken/zaisei/02zaisei07_04000143.html' },
