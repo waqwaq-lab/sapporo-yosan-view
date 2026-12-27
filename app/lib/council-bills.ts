@@ -8,7 +8,7 @@
  * 札幌市議会版（みらい議会＠札幌市）の住所。公開したらここに入れると、リンク先が市の公式PDFから市議会版の議案ページに変わる。
  * 例: 'https://waqwaq-lab.github.io/（リポジトリの名前）'
  */
-export const COUNCIL_SITE: string | null = null;
+export const COUNCIL_SITE: string | null = 'https://waqwaq-lab.github.io/mirai-gikai-sapporo';
 
 export const COUNCIL_CHECKED_ON = '2026年12月27日';
 
