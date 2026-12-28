@@ -118,6 +118,8 @@ export interface CityProgram {
   sourceTitle: string;
   /** 会計・局・事業名が完全に一致する事業の当初予算（円）。無い年度は null */
   history: Array<{ year: number; amount: number | null }>;
+  /** 会計・局・事業名が一致する事業の決算額（円）と、決算の資料のページ。合わない事業は null（「記載なし」。0円とは限らない） */
+  settled: { year: number; amount: number; page: number } | null;
 }
 
 export interface UnifiedNode {

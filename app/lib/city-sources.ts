@@ -43,6 +43,9 @@ export const CITY_SOURCES: ReadonlyArray<{ year: number; title: string; url: str
 ];
 
 type Source = { title: string; url: string };
+/** 事業ごとの決算額（サンキー図とバブル図の事業の詳細） */
+export const SETTLEMENT_YEAR = 2025;
+export const SETTLEMENT_SOURCE: Source = { title: '令和7年度決算 局別施策の概要', url: 'https://www.city.sapporo.jp/documents/198660/r7_kessan_kyokubetsu_1.pdf' };
 /** 評価一覧・バブル図 */
 export const EVALUATION_SOURCES: readonly Source[] = [{
   title: '事業評価調書（令和7年度実施）', url: 'https://www.city.sapporo.jp/shisei/seisaku/suishinshitsu/gyouseihyouka/gyouseihyouka/hyoukakekka/r7/index.html',

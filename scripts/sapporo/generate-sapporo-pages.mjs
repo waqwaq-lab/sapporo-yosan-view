@@ -2,6 +2,7 @@
  * 評価一覧・バブル図・事業者・基金・出資団体・「自分で分析する」のデータを作る(2026-12-26 札幌市版で追加)。
  *
  *   data/sapporo/{jigyo,map,keiyaku,kikin,dantai}.js → public/data/sapporo-{evaluations,contracts,funds,affiliates}.json(.gz)
+ *   2026年度の予算の事業 + data/sapporo/programs_map.json(layout-programs.mjs が決めた位置) → public/data/sapporo-programs.json(.gz)
  *   data/sapporo/csv/*.csv                     → public/downloads/sapporo/(そのまま配る)
  *
  * 元データの JS と、同じ資料から別に作った CSV を突き合わせ、1件ずつ・1円単位で一致しなければ止まる。
@@ -131,7 +132,36 @@ const affiliates = DANTAI.map((d, i) => ({ id: i + 1, name: d.name, form: d.form
   });
 }
 
+// ── バブル図(2026年度の予算の事業。名前が合う事業評価調書の番号を付ける) ──
+// 調書と予算の事業に共通の番号は無い。局と事業名が同じものだけを結ぶ。同じ名前が複数あるときは、2025年度の予算額まで一致する1組だけを結ぶ。
+// 局が違うもの、名前が少しでも違うもの(空白・中点・読点と全角半角の違いは除く)は結ばない。
+const PLACES = JSON.parse(read('data/sapporo/programs_map.json'));
+const programNodes = JSON.parse(gunzipSync(readFileSync(new URL('public/data/sapporo-budget-2026-initial-graph.json.gz', root))).toString()).nodes.filter(n => n.col === 'program');
+const matchKey = (bureau, name) => `${bureau}|${name.normalize('NFKC').replace(/[\s・,、]/g, '')}`;
+const groupBy = (list, key) => { const m = new Map(); for (const x of list) { const k = key(x); if (m.has(k)) m.get(k).push(x); else m.set(k, [x]); } return m; };
+const sheetsByKey = groupBy(evaluations, e => matchKey(e.bureau, e.name)), programsByKey = groupBy(programNodes, n => matchKey(n.rsMinistry, n.name));
+const budget2025 = n => n.city.history.find(h => h.year === 2025)?.amount ?? null;
+function sheetOf(n) {
+  const key = matchKey(n.rsMinistry, n.name), sheets = sheetsByKey.get(key) ?? [], twins = programsByKey.get(key);
+  if (sheets.length === 1 && twins.length === 1) return sheets[0].id;
+  const amount = budget2025(n);
+  if (!amount) return null;
+  const hits = sheets.filter(e => e.budget2025?.total === amount);
+  return hits.length === 1 && twins.filter(t => budget2025(t) === amount).length === 1 ? hits[0].id : null;
+}
+const programs = programNodes.map(n => {
+  const at = PLACES[n.projectId] ?? fail(`配置がない(layout-programs.mjs を動かし直す): ${n.name}`);
+  return { id: n.projectId, name: n.name, bureau: n.rsMinistry, url: n.sourceUrl, x: at[0], y: at[1], evaluationId: sheetOf(n), city: n.city };
+});
+same(Object.keys(PLACES).length, programs.length, '配置と事業の件数');
+{
+  const linked = programs.flatMap(p => p.evaluationId === null ? [] : [p.evaluationId]);
+  same(new Set(linked).size, linked.length, '同じ調書を2つの事業に付けていないか');
+  console.log(`評価調書が付いた事業 ${linked.length}件 / ${programs.length}件`);
+}
+
 const outputs = {
+  programs: { items: programs },
   evaluations: { items: evaluations },
   contracts: { sources, items: contracts },
   funds: { items: funds },

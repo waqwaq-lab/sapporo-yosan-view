@@ -1,3 +1,5 @@
+import type { CityProgram } from './unified-budget';
+
 /** 札幌市版: 評価一覧・バブル図・事業者・基金・出資団体の型（2026-12-26 追加）。金額は円。null は「記載なし」で、0円と区別する */
 export interface CityMoney {
   /** 事業費 */
@@ -93,5 +95,15 @@ export interface CityContractsFile { sources: string[]; items: CityContract[] }
 export interface CityFundsFile { items: CityFund[] }
 export interface CityAffiliatesFile { items: CityAffiliate[] }
 
+/** バブル図の事業（2026年度当初予算）。evaluationId は、局と事業名が合う事業評価調書の番号 */
+export interface CityMapProgram {
+  /** 予算の図の番号（サンキー図の prog-番号） */
+  id: number;
+  name: string; bureau: string; url: string; x: number; y: number;
+  evaluationId: number | null;
+  city: CityProgram;
+}
+export interface CityProgramsFile { items: CityMapProgram[] }
+
 /** バブル図の丸1つ分 */
-export interface CityMapPoint { pid: string; name: string; bureau: string; x: number; y: number; item: CityEvaluation }
+export interface CityMapPoint { pid: string; name: string; bureau: string; x: number; y: number; item: CityMapProgram; evaluation: CityEvaluation | null }

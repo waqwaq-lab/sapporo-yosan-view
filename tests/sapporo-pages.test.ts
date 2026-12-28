@@ -15,9 +15,9 @@ const evaluations = load<CityEvaluationsFile>('evaluations').items;
 const contracts = load<CityContractsFile>('contracts').items;
 const funds = load<CityFundsFile>('funds').items;
 
-test('5画面のデータが、元データと配布する CSV に1件ずつ一致する', () => {
+test('6画面のデータが、元データと配布する CSV に1件ずつ一致する', () => {
   const out = execFileSync(process.execPath, ['scripts/sapporo/generate-sapporo-pages.mjs', '--check'], { encoding: 'utf8' });
-  assert.equal(out.match(/照合OK/g)?.length, 4);
+  assert.equal(out.match(/照合OK/g)?.length, 5);
 });
 
 test('評価: 件数・合計・比べられない事業の数', () => {

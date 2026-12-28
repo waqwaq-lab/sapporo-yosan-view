@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { pageUrl } from '@/app/lib/site-url';
 import { ExternalLink, LegalDocument, LegalSection } from '@/components/legal/LegalDocument';
 import { LEGAL_UPDATED } from '@/app/lib/legal';
-import { AFFILIATE_SOURCES, CITY_SOURCES, CONTRACT_SOURCES, EVALUATION_SOURCES, FUND_SOURCES } from '@/app/lib/city-sources';
+import { AFFILIATE_SOURCES, CITY_SOURCES, CONTRACT_SOURCES, EVALUATION_SOURCES, FUND_SOURCES, SETTLEMENT_SOURCE, SETTLEMENT_YEAR } from '@/app/lib/city-sources';
 import { CONTACT_EMAIL, DATA_IMPORTED_ON, MODIFIED_ON, PRODUCT_NAME, PRODUCT_TITLE, SOURCE_URL, UPSTREAM_COMMIT, UPSTREAM_URL } from '@/app/lib/product';
 
 export const metadata: Metadata = {
@@ -59,6 +59,7 @@ export default function TermsPage() {
           <li>元データは、札幌市の次の資料から読み取り、運営者が編集・加工しています。元データの再利用は、札幌市の定める条件に従ってください。
             <ul className="break-words">
               {CITY_SOURCES.map(s => <li key={s.url}>{s.year}年度 <ExternalLink href={s.url}>{s.title}</ExternalLink></li>)}
+              <li>{SETTLEMENT_YEAR}年度 <ExternalLink href={SETTLEMENT_SOURCE.url}>{SETTLEMENT_SOURCE.title}</ExternalLink></li>
               {[...EVALUATION_SOURCES, ...CONTRACT_SOURCES, ...FUND_SOURCES, ...AFFILIATE_SOURCES].map(s => <li key={s.url}><ExternalLink href={s.url}>{s.title}</ExternalLink></li>)}
             </ul>
           </li>

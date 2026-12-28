@@ -6,6 +6,8 @@
  *
  * - 事業ごとの支出先・再委託は市が公表していないため、列そのものを作らない(推測で埋めない)。
  * - 複数の局が使う項・目は、所管で絞り込めるように局ごとに分ける。
+ * - 2025年度の決算額(data/sapporo/kessan_2025.json)は、会計・局・事業名が完全に一致するものだけに付ける。同じ名前が複数あるときは、
+ *   まとまりの名前まで一致する1組だけ。合わない事業は null(画面では「記載なし」)。
  * - 他年度の金額は、会計・局・事業名が完全に一致するものだけを並べる(似た名前では結ばない)。
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -53,6 +55,27 @@ for (const y of YEARS) for (const j of SOURCE[y].jigyo) {
 }
 const pidOf = new Map([...amounts.keys()].sort().map((k, i) => [k, i + 1]));
 
+// ── 2025年度の決算額 ──
+const SETTLED = JSON.parse(readFileSync(new URL('data/sapporo/kessan_2025.json', root), 'utf8'));
+for (const [account, total] of Object.entries(SETTLED.totals)) {
+  const sum = SETTLED.rows.reduce((t, r) => t + (r[0] === account ? r[4] : 0), 0);
+  if (sum !== total) throw new Error(`決算 ${account}: 事業の合計 ${sum} ≠ 市の一覧表 ${total}`);
+}
+const plain = name => (name ?? '').normalize('NFKC').replace(/[\s・,、]/g, '');
+const groupBy = (list, key) => { const m = new Map(); for (const x of list) { const k = key(x); if (m.has(k)) m.get(k).push(x); else m.set(k, [x]); } return m; };
+const settledByName = groupBy(SETTLED.rows, r => [r[0], r[1], plain(r[3])].join('|'));
+/** その年度の事業の並びと同じ順で、決算の行か null を返す */
+function settledRows(s) {
+  const nameKey = j => [s.acc[s.moku[j[0]][0]], j[1], plain(j[3] || j[2])].join('|');
+  const twins = groupBy(s.jigyo, nameKey);
+  return s.jigyo.map(j => {
+    const rows = settledByName.get(nameKey(j)) ?? [], same = twins.get(nameKey(j));
+    if (rows.length === 1 && same.length === 1) return rows[0];
+    const group = plain(j[2]), hits = rows.filter(r => plain(r[2]) === group);
+    return hits.length === 1 && same.filter(x => plain(x[2]) === group).length === 1 ? hits[0] : null;
+  });
+}
+
 const revenueKind = (name, account) =>
   name === '市税' ? 'tax' : name === '市債' ? 'bond' : name === '保険料' ? 'insurance'
     : name === '繰入金' && account !== GENERAL ? 'internal-transfer' : 'other';
@@ -90,7 +113,8 @@ function build(year) {
     revenueTotal.set(account, (revenueTotal.get(account) ?? 0) + value);
   }
 
-  for (const j of s.jigyo) {
+  const settled = settledRows(s);
+  for (const [i, j] of s.jigyo.entries()) {
     const [mokuIndex, bureau, group, title, amount, description, page] = j;
     const [a, kan, kou, moku] = s.moku[mokuIndex];
     const account = s.acc[a];
@@ -121,6 +145,7 @@ function build(year) {
         ...(title && title !== group ? { group } : {}), ...(description ? { description } : {}),
         page, sourceTitle: bureauDoc[1],
         history: YEARS.map(y => ({ year: y, amount: history[y] ?? null })),
+        settled: settled[i] ? { year: SETTLED.year, amount: settled[i][4], page: settled[i][5] } : null,
       },
     }, value);
     flow(ids.account, ids.ministry, value);
@@ -185,9 +210,11 @@ function verify(year, graph) {
   same('事業の件数', graph.metadata.counts.program, s.jigyo.length);
   const gross = graph.metadata.totals.gross;
   for (const col of ['account', 'ministry', 'section', 'koumoku', 'program']) same(`${col} の列の合計`, graph.nodes.filter(n => n.col === col).reduce((t, n) => t + n.value, 0), gross);
+  const used = graph.nodes.flatMap(n => n.city?.settled ? [n.city.settled] : []);
+  if (used.reduce((t, x) => t + x.amount, 0) > SETTLED.rows.reduce((t, r) => t + r[4], 0)) problems.push('決算額を二重に付けている');
   if (problems.length) throw new Error(`${year}年度の照合に失敗:\n${problems.slice(0, 20).join('\n')}`);
   const c = graph.metadata.counts;
-  console.log(`${year}年度 照合OK 全会計 ${gross.toLocaleString()}円 / 歳入${c.revenue} 会計${c.account} 所管${c.ministry} 項${c.section} 目${c.koumoku} 事業${c.program}`);
+  console.log(`${year}年度 照合OK 全会計 ${gross.toLocaleString()}円 / 歳入${c.revenue} 会計${c.account} 所管${c.ministry} 項${c.section} 目${c.koumoku} 事業${c.program}（うち決算額あり${used.length}）`);
 }
 
 for (const year of YEARS) {

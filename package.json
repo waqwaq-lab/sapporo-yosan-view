@@ -14,6 +14,7 @@
     "build:browser-data": "tsx tools/build-browser-data.ts",
     "generate-sapporo-graph": "node scripts/sapporo/generate-sapporo-graph.mjs",
     "validate-sapporo-graph": "node scripts/sapporo/generate-sapporo-graph.mjs --check",
+    "layout-sapporo-programs": "node scripts/sapporo/layout-programs.mjs",
     "generate-sapporo-pages": "node scripts/sapporo/generate-sapporo-pages.mjs",
     "validate-sapporo-pages": "node scripts/sapporo/generate-sapporo-pages.mjs --check"
   },
