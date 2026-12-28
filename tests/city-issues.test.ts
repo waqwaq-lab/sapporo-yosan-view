@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COMPARISONS, EFFECTS, GAP_2035, ISSUES_DATES, ISSUE_SOURCES, OUTLOOK, REVISIONS } from '../app/lib/city-issues';
-import { HEALTH_OUTLOOK, HEALTH_RATIOS, healthLevel, outlookLevel } from '../app/lib/city-health';
+import { HEALTH_OUTLOOK, HEALTH_RATIOS, SURPLUS_PARTS_2024, healthLevel, outlookLevel } from '../app/lib/city-health';
 import { COUNCIL_ENTRIES, councilBillUrl, type CouncilEntry } from '../app/lib/council-bills';
 import { PRIMARY_PAGES, SECONDARY_PAGES } from '../components/navigation/pages';
 
@@ -53,4 +53,17 @@ test('財政の顔色: 顔は国の基準だけで決まり、基準ちょうど
   assert.deepEqual([only('実質赤字比率', 11.25), only('連結実質赤字比率', 30), only('将来負担比率', 399), only('将来負担比率', 1000)], ['yellow', 'red', 'good', 'yellow']);
   // 主要財政指標の比較に出している実質公債費比率と同じ値
   assert.equal(HEALTH_RATIOS[2].value, COMPARISONS.find(c => c.title === '実質公債費比率')?.values[0]);
+});
+
+test('赤字が無い比率には黒字の率があり、市の資料の金額（千円）と会計ごとの率から計算した値と合う', () => {
+  const [single, all, ...rest] = HEALTH_RATIOS;
+  // 決算カードの実質収支 ÷ 標準財政規模
+  assert.equal(single.surplus?.value, `${(4_792_745 / 580_523_738 * 100).toFixed(2)}%`);
+  assert.equal(single.surplus?.previous, `${(4_610_028 / 564_838_895 * 100).toFixed(2)}%`);
+  const parts: number[] = Object.values(SURPLUS_PARTS_2024), sum = (list: number[]) => list.reduce((s, v) => s + v, 0);
+  assert.equal(sum(parts.filter(v => v > 0)).toFixed(2), '4.61');
+  assert.equal(all.surplus?.previous, `約${sum(parts).toFixed(1)}%`);
+  // 2025年度の会計ごとの率は未公表なので、値を入れない
+  assert.equal(all.surplus?.value, null);
+  assert.ok(rest.every(r => r.surplus === undefined && r.value !== null));
 });
