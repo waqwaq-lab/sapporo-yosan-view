@@ -15,6 +15,7 @@ export const REVISIONS: readonly { on: string; what: string }[] = [
   { on: '2026年12月27日', what: '敬老パスが2026年4月に見直されたことを書き足しました。' },
   { on: '2026年12月28日', what: '国の基準に照らした財政の状態を、顔の表情で示す「財政の顔色」を足しました。' },
   { on: '2026年12月28日', what: '対応案に、障がい福祉の給付、入札をしない契約とシステム費、ふるさと納税、観光とイベントの4つを足しました。' },
+  { on: '2026年12月28日', what: 'つまみで動かす試算をやめ、対策ごとの効果を比べる表に置き換えました。' },
 ];
 
 /** 市の「今後10年間の財政推計」（2026年1月）5ページ。対策をしない場合の一般財源、億円 */
@@ -51,9 +52,6 @@ export const REVIEW_CANDIDATES = [
   { name: '丘珠空港関連', total: 199, status: '注記なし' },
 ] as const;
 
-export interface Measures { construction: number; otherCosts: number; fees: number; tax: number }
-export const MEASURE_DEFAULTS: Measures = { construction: 20, otherCosts: 5, fees: 10, tax: 1 };
-
 /** 2027〜2034年度の建設事業費（億円）。2035年度は別に数える */
 const CONSTRUCTION = [1735.37, 1858.06, 1927.34, 1920.93, 1922.81, 1885.44, 1895.52, 1517.70];
 /** 事業費のうち市債の割合（2029年度の内訳） */
@@ -61,20 +59,18 @@ const BOND_SHARE = 1041.81 / 1927.34;
 /** 利率3.54%・30年の元利均等で、借りた額に対する1年の返済額 */
 const YEARLY_PAYMENT = 0.0354 / (1 - 1.0354 ** -30);
 
-/** 2035年度の不足がどれだけ埋まるか（億円）。引数はパーセント */
-export function estimateEffects(m: Measures) {
-  const cut = m.construction / 100;
-  const effects = {
-    // 2035年度の一般財源の負担の減 ＋ 2034年度までに借りなかった市債の返済の減
-    construction: 282.08 * cut + CONSTRUCTION.reduce((a, b) => a + b, 0) * cut * BOND_SHARE * YEARLY_PAYMENT,
-    otherCosts: 1309 * m.otherCosts / 100,
-    fees: 110.57 * m.fees / 100,
-    // 2026年度の市税3,987億円が9年間伸び、増えた分の25%が残る
-    tax: 3987 * ((1 + m.tax / 100) ** 9 - 1) * 0.25,
-  };
-  const total = effects.construction + effects.otherCosts + effects.fees + effects.tax;
-  return { ...effects, total, left: Math.max(0, GAP_2035 - total) };
-}
+/**
+ * 対策ごとの1年の効果（億円）。割合は大きさを比べるための仮の値で、実現できるという意味ではない。
+ * 市税の伸びは市が決められる対策ではないので入れない（2026-12-28 につまみの試算から置き換えた）。
+ */
+export const EFFECTS: readonly { name: string; yearly: number }[] = [
+  // 2035年度の一般財源の負担の減 ＋ 2034年度までに借りなかった市債の返済の減
+  { name: '建設費を10%減らす', yearly: (282.08 + CONSTRUCTION.reduce((a, b) => a + b, 0) * BOND_SHARE * YEARLY_PAYMENT) * 0.1 },
+  { name: 'その他の経費（1,309億円）を1%減らす', yearly: 1309 * 0.01 },
+  { name: '使用料を10%上げる', yearly: 110.57 * 0.1 },
+  // 2026年度予算の訓練等給付費のうち、市の負担は4分の1
+  { name: '障がい福祉の訓練等給付費を1%適正にする', yearly: 530.27 / 4 * 0.01 },
+];
 
 export const ISSUE_SOURCES: readonly { group: string; items: readonly { title: string; url: string }[] }[] = [
   { group: '札幌市', items: [

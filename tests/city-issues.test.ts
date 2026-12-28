@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COMPARISONS, GAP_2035, ISSUES_DATES, ISSUE_SOURCES, MEASURE_DEFAULTS, OUTLOOK, REVISIONS, estimateEffects } from '../app/lib/city-issues';
+import { COMPARISONS, EFFECTS, GAP_2035, ISSUES_DATES, ISSUE_SOURCES, OUTLOOK, REVISIONS } from '../app/lib/city-issues';
 import { HEALTH_OUTLOOK, HEALTH_RATIOS, healthLevel, outlookLevel } from '../app/lib/city-health';
 import { COUNCIL_ENTRIES, councilBillUrl, type CouncilEntry } from '../app/lib/council-bills';
 import { PRIMARY_PAGES, SECONDARY_PAGES } from '../components/navigation/pages';
@@ -13,11 +13,10 @@ test('課題と対応: 本文に書いた差額が、市の推計の数字と合
   assert.equal(865 - OUTLOOK[0].fund, 85);
 });
 
-test('課題と対応: 試算は、何もしなければ不足がそのまま残り、強めるほど減り、0より下にならない', () => {
-  assert.equal(estimateEffects({ construction: 0, otherCosts: 0, fees: 0, tax: 0 }).left, GAP_2035);
-  const base = estimateEffects(MEASURE_DEFAULTS), strong = estimateEffects({ construction: 40, otherCosts: 15, fees: 30, tax: 2 });
-  assert.deepEqual([base.construction, base.otherCosts, base.fees, base.tax].map(Math.round), [143, 65, 11, 93]);
-  assert.ok(base.left < GAP_2035 && strong.left < base.left && strong.left >= 0);
+test('課題と対応: 対策の効果は大きい順に並び、対応案の本文の額と合う', () => {
+  assert.deepEqual(EFFECTS.map(e => Number(e.yearly.toFixed(1))), [71.5, 13.1, 11.1, 1.3]);
+  // 4つを合わせても不足は埋まらない（表の上の文の根拠）
+  assert.ok(EFFECTS.reduce((s, e) => s + e.yearly, 0) < GAP_2035);
 });
 
 test('課題と対応: 日付・更新の記録・出典があり、主なビューの先頭に出る', () => {

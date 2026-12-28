@@ -3,10 +3,9 @@ import { AppHeader } from '@/components/navigation/AppHeader';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import { ExternalLink } from '@/components/legal/LegalDocument';
 import { FiscalHealth } from '@/client/components/city/FiscalHealth';
-import { IssueSimulator } from '@/client/components/city/IssueSimulator';
 import { pageMetadata } from '@/app/lib/page-metadata';
 import { COUNCIL_CHECKED_ON, COUNCIL_ENTRIES, COUNCIL_SITE, councilBillUrl, type CouncilEntry, type CouncilKey } from '@/app/lib/council-bills';
-import { CITIES, COMPARISONS, GAP_2035, ISSUES_DATES, ISSUE_SOURCES, OUTLOOK, REVIEW_CANDIDATES, REVISIONS } from '@/app/lib/city-issues';
+import { CITIES, COMPARISONS, EFFECTS, GAP_2035, ISSUES_DATES, ISSUE_SOURCES, OUTLOOK, REVIEW_CANDIDATES, REVISIONS } from '@/app/lib/city-issues';
 
 export const metadata = pageMetadata('/issues');
 
@@ -118,14 +117,25 @@ export default function IssuesPage() {
           <p className={`mt-2 ${NOTE}`}>市の推計表の2026〜2035年度の合計です。国の補助金や市債を含む事業費で、市の一般財源の負担額ではありません。「見直す候補」としたのは作成者の判断です。</p></div>
       </Section>
 
-      <Section id="simulation" title="どこまで減らせば足りるか（試算）" lead={`つまみを動かすと、2035年度の不足${GAP_2035}億円がどれだけ残るかが変わります。`}>
-        <div className={CARD}><IssueSimulator />
-          <details className="mt-5 text-sm"><summary className="cursor-pointer font-bold text-primary-accent">計算の前提</summary>
+      <Section id="simulation" title="どの対策がどれくらい効くか（試算）" lead={`2035年度の不足${GAP_2035}億円に対する、効果の大きさの目安です。小さな節約を重ねるだけでは足りず、建設費の見直しが欠かせません。`}>
+        <div className={CARD}>
+          <table className="w-full text-left text-sm">
+            <thead><tr className="border-b border-mirai-border text-xs"><th scope="col" className="py-2">対策</th><th scope="col" className="px-2 text-right">1年の効果</th><th scope="col" className="text-right">不足に占める割合</th></tr></thead>
+            <tbody>{EFFECTS.map(e => <tr key={e.name} className="border-b border-border"><th scope="row" className="py-2 font-bold">{e.name}
+              <span aria-hidden="true" className="mt-1 block h-2 rounded-r bg-primary" style={{ width: `max(2px, ${e.yearly / EFFECTS[0].yearly * 100}%)` }} /></th>
+              <td className="whitespace-nowrap px-2 text-right tabular-nums">約{e.yearly < 10 ? e.yearly.toFixed(1) : Math.round(e.yearly)}億円</td><td className="whitespace-nowrap text-right tabular-nums">約{e.yearly / GAP_2035 < 0.01 ? (e.yearly / GAP_2035 * 100).toFixed(1) : Math.round(e.yearly / GAP_2035 * 100)}%</td></tr>)}</tbody>
+          </table>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed">
+            <li>減らす割合は、大きさを比べるために置いたものです。実現できるという意味ではなく、市民の暮らしへの影響も入っていません。</li>
+            <li>建設費の効果は多めに出ています。返済額が減ると地方交付税も減りますが、それを引いていません。</li>
+          </ul>
+          <details className="mt-4 text-sm"><summary className="cursor-pointer font-bold text-primary-accent">計算の前提</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-mirai-text-subtle">
-              <li>建設費：市の推計額を一律に減らした場合です。財源に占める割合は市債54%、一般財源19%（どちらも市の推計から計算）。市債は利率3.54%、30年の元利均等で返すと置きました。返済額が減ると地方交付税も減りますが、それを引いていないため、効果は多めです。</li>
+              <li>建設費：市の推計額を2027年度から一律に減らした場合の、2035年度の効果です。財源に占める割合は市債54%、一般財源19%（どちらも市の推計から計算）。市債は利率3.54%、30年の元利均等で返すと置きました。</li>
               <li>その他の経費：2026年度予算の「その他一般経費」817億円、「指定管理委託料」154億円、「その他政策経費」338億円の合計です。</li>
               <li>使用料：2024年度決算の110.6億円に、利用が減らないと置いて掛けました。</li>
-              <li>市税：2026年度予算の3,987億円が9年間伸び、増えた分の25%が残ると置きました。物価や人件費の上昇は見込んでいません。</li>
+              <li>訓練等給付費：2026年度予算の530億円のうち、市が負担する4分の1で計算しました。</li>
+              <li>ほかの対応案は、効果を計算できる根拠が足りないため、載せていません。</li>
             </ul></details></div>
       </Section>
 
