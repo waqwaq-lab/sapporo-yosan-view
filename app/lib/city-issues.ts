@@ -6,13 +6,15 @@
 
 /** 記事の日付。公開するときに publishedOn を、直したときに updatedOn を入れる */
 export const ISSUES_DATES: { writtenOn: string; publishedOn: string | null; updatedOn: string | null; checkedOn: string } = {
-  writtenOn: '2026年12月26日', publishedOn: '2026年12月26日', updatedOn: '2026年12月27日', checkedOn: '2026年12月26日',
+  writtenOn: '2026年12月26日', publishedOn: '2026年12月26日', updatedOn: '2026年12月28日', checkedOn: '2026年12月26日',
 };
 export const REVISIONS: readonly { on: string; what: string }[] = [
   { on: '2026年12月26日', what: 'はじめて書きました。' },
   { on: '2026年12月27日', what: '画面の名前を「問題と対応案」から「課題と対応」に変えました。内容は変えていません。' },
   { on: '2026年12月27日', what: '対応案ごとに、関係する市議会の議案（市議会での動き）を足しました。' },
   { on: '2026年12月27日', what: '敬老パスが2026年4月に見直されたことを書き足しました。' },
+  { on: '2026年12月28日', what: '国の基準に照らした財政の状態を、顔の表情で示す「財政の顔色」を足しました。' },
+  { on: '2026年12月28日', what: '対応案に、障がい福祉の給付、入札をしない契約とシステム費、ふるさと納税、観光とイベントの4つを足しました。' },
 ];
 
 /** 市の「今後10年間の財政推計」（2026年1月）5ページ。対策をしない場合の一般財源、億円 */
@@ -76,6 +78,8 @@ export function estimateEffects(m: Measures) {
 
 export const ISSUE_SOURCES: readonly { group: string; items: readonly { title: string; url: string }[] }[] = [
   { group: '札幌市', items: [
+    { title: '健全化判断比率・資金不足比率', url: 'https://www.city.sapporo.jp/zaisei/kohyo/zaimu/kenzenka/index.html' },
+    { title: '令和7年度決算の概要', url: 'https://www.city.sapporo.jp/documents/25548/r7_kessangaiyo.pdf' },
     { title: '今後10年間の財政推計（2026年1月）', url: 'https://www.city.sapporo.jp/documents/207736/r8_zaiseisuikei_1.pdf' },
     { title: '令和9年度予算編成方針の概要（2026年10月）', url: 'https://www.city.sapporo.jp/documents/237807/r9yosanhenseihoshin_gaiyo.pdf' },
     { title: '令和9年度予算編成方針の本文（2026年10月14日）', url: 'https://www.city.sapporo.jp/documents/237807/r9yosanhenseihoshin_hon_bun.pdf' },
@@ -85,14 +89,32 @@ export const ISSUE_SOURCES: readonly { group: string; items: readonly { title: s
     { title: '敬老優待乗車証（敬老パス）とは？', url: 'https://www.city.sapporo.jp/koreifukushi/korei_riyou.html' },
     { title: '事業評価調書「敬老優待乗車証交付費」（見直し前後の割合と上限）', url: 'https://www.city.sapporo.jp/documents/213875/20251020385_1.pdf' },
   ] },
+  { group: '札幌市（給付・契約・観光）', items: [
+    { title: '令和6年度 局別施策の概要', url: 'https://www.city.sapporo.jp/documents/189360/r6_kyokubetsushisaku.pdf' },
+    { title: '令和8年度 局別施策の概要', url: 'https://www.city.sapporo.jp/documents/207736/04_r8_kyokubetsu_1.pdf' },
+    { title: '就労継続支援B型における新規事業者指定の一時停止', url: 'https://www.city.sapporo.jp/shogaifukushi/siteisidou/syuuroubteishi.html' },
+    { title: '障害福祉サービス事業者の指定取消し及び指定の効力の停止', url: 'https://www.city.sapporo.jp/shogaifukushi/zigyoshasitei/torikeshi.html' },
+    { title: '特定随意契約一覧（2025年度の契約）', url: 'https://www.city.sapporo.jp/documents/124726/z_kekkaichiran_ruikei07.pdf' },
+    { title: '令和8年度予算 宿泊税活用事業について', url: 'https://www.city.sapporo.jp/documents/210259/r8_shukuhakuzei_shito.pdf' },
+    { title: '事業評価調書「定山渓地区魅力アップ費」', url: 'https://www.city.sapporo.jp/documents/213881/20251023730_1.pdf' },
+    { title: '事業評価調書「スノーリゾート推進費」', url: 'https://www.city.sapporo.jp/documents/213881/20251038332_1.pdf' },
+  ] },
   { group: '札幌市議会', items: [
     { title: '議案の一覧', url: 'https://www.city.sapporo.jp/gikai/s345/210390.html' },
     { title: '議決の結果', url: 'https://www.city.sapporo.jp/gikai/s345/5907.html' },
   ] },
   { group: '総務省', items: [
+    { title: '早期健全化基準と財政再生基準', url: 'https://www.soumu.go.jp/iken/zaisei/kenzenka/index3.html' },
+    { title: '令和8年版 地方財政白書 健全化判断比率等の状況', url: 'https://www.soumu.go.jp/menu_seisaku/hakusyo/chihou/r08data/2026data/r08czb01-08.html' },
     { title: '令和7年度の主要財政指標', url: 'https://www.soumu.go.jp/iken/zaisei/02zaisei07_04000143.html' },
     { title: '令和6年度の市町村別決算状況調', url: 'https://www.soumu.go.jp/iken/zaisei/r06_shichouson.html' },
     { title: '普通交付税の計算', url: 'https://www.soumu.go.jp/main_sosiki/c-zaisei/kouhu.html' },
+  ] },
+  { group: '国（ふるさと納税・障がい福祉）', items: [
+    { title: '総務省 各自治体の令和7年度受入額等（ふるさと納税）', url: 'https://www.soumu.go.jp/main_content/001084989.xlsx' },
+    { title: '総務省 各自治体の令和8年度課税における住民税控除額等（ふるさと納税）', url: 'https://www.soumu.go.jp/main_content/001085012.xlsx' },
+    { title: '国会会議録 参議院総務委員会（2023年3月23日、減収の75%の補填）', url: 'https://kokkai.ndl.go.jp/txt/121114601X00620230323/13' },
+    { title: '厚生労働省 令和8年度予算案の概要（障害保健福祉部、負担の割合）', url: 'https://www.mhlw.go.jp/wp/yosan/yosan/26syokanyosan/dl/gaiyo-07-2.pdf' },
   ] },
   { group: '福岡市', items: [
     { title: '財政運営プラン原案（2025年3月）', url: 'https://www.city.fukuoka.lg.jp/soki/kikaku/shisei/unei-kaigi/reiwa6nendo/documents/250220_besshi_zaisei.pdf' },

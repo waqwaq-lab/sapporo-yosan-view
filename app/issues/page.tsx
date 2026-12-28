@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { AppHeader } from '@/components/navigation/AppHeader';
 import { LegalLinks } from '@/components/legal/LegalLinks';
 import { ExternalLink } from '@/components/legal/LegalDocument';
+import { FiscalHealth } from '@/client/components/city/FiscalHealth';
 import { IssueSimulator } from '@/client/components/city/IssueSimulator';
 import { pageMetadata } from '@/app/lib/page-metadata';
 import { COUNCIL_CHECKED_ON, COUNCIL_ENTRIES, COUNCIL_SITE, councilBillUrl, type CouncilEntry, type CouncilKey } from '@/app/lib/council-bills';
@@ -21,12 +22,16 @@ const PROBLEMS: readonly { title: string; body: ReactNode }[] = [
   { title: '自由に減らせる部分が小さいです。', body: '一般財源の90%は、職員費・公債費・扶助費と、除雪などそれに準じる経費です（市の分類、2026年度予算）。市民一人当たりの人件費は、すでに20市で最も少ない額です。' },
 ];
 
-const PROPOSALS: readonly { title: string; body: string; city?: string; council: CouncilKey }[] = [
+const PROPOSALS: readonly { title: string; body: string; city?: string; cityOn?: string; council: CouncilKey }[] = [
   { title: '建設事業を絞り、先に延ばす。', council: 'construction', body: '毎年の建設費と市債の発行額に上限を決めます。老朽化した学校や清掃工場の更新を優先し、下の表の事業から時期と規模を見直します。', city: '2027年度のはじめの予算には、契約済みや着手済みの建設事業だけを入れ、政策の判断が要るものは選挙のあとの補正予算で検討するとしています。' },
   { title: '建て替えに合わせて、学校をまとめる。', council: 'schools', body: '市の施設は、全体では市民一人当たり2.86㎡で、20市の平均3.23㎡より少なめです。ただし学校は1.16㎡で、平均の1.07㎡や福岡市の0.95㎡より広めです（面積は2021年3月末）。統合や、ほかの施設との複合化を進めます。通学の距離への配慮が条件です。' },
   { title: '事業に終わりの期限を付ける。', council: 'sunset', body: '期限が来たら効果を確かめ、確かめられない事業は縮小か廃止にします。補助金だけでなく、ほかの事業にも広げます。', city: '法律で決まったもの以外のすべての補助金に、終了か見直しの年度を決めるよう、各局に求めています。' },
+  { title: '障がい福祉の給付を点検する。', council: 'benefits', body: '必要な人への給付は減らさず、事業所の運営と請求の点検を強めます。グループホームや就労継続支援などに使う「訓練等給付費」の予算は、2024年度の390億円から2026年度の530億円へ、36%増えました。負担の割合は、国が2分の1、道と市が4分の1ずつです。1%適正にできた場合、市の負担は約1.3億円減ります（試算）。', cityOn: '2026年12月28日に確認', city: '就労継続支援B型は、サービスの供給量が計画の見込みを超えたため、2026年1月から新しい事業所の指定を原則止めています。不正な請求をした事業所の指定の取り消しも行っています。' },
+  { title: '入札をしない契約とシステム費を、比べられるようにする。', council: 'contracts', body: '2025年度の物品・役務の契約740億円のうち、332億円（45%）が、相手を特定して結ぶ特定随意契約です。提案を公募して選んだものも含まれ、多いこと自体は問題ではありません。公募したかどうかと再委託の割合が一目で分かる欄を市の一覧に加え、金額の大きいものから必要性を確かめます。国の制度に合わせるシステム標準化の予算は、2024年度の7億円から2026年度の45億円に増えました。移行したあとに毎年かかる費用も示します。', cityOn: '2026年12月28日に確認', city: '特定随意契約の相手と理由は、契約ごとに一覧で公表しています。2027年度の予算に向けて、委託する仕事の中身を点検し、出資団体への補助金の廃止や縮減など、できるものを反映するよう各局に求めています。' },
   { title: '利用者の負担を見直す。', council: 'fees', body: '使用料や敬老パス（市の一般財源の負担は、2026年度予算で38億円）が対象です。所得の低い人への配慮が条件です。敬老パスは、2026年4月に見直しが始まっています。対象は70歳以上から75歳以上に、利用者の負担は10〜24.3%から一律50%に、チャージの上限は年7万円から4万円に変わりました。2026年3月末までに持っていた人や申請を済ませた人には、経過措置があります。市は、5年後をめどに検証するとしています。' },
   { title: '税収を育てる。', council: 'revenue', body: '企業誘致などに取り組みます。ただし、増えた市税の75%は地方交付税の計算に入るため、手元に残るのは原則25%ほどです。' },
+  { title: 'ふるさと納税で、手元に残る額を増やす。', council: 'furusato', body: '市民がほかの自治体などに寄附したことによる市民税の控除は、2026年度の課税分で109.7億円です。減った分の75%は地方交付税で補われるため、市の実際の負担は約27億円です（試算）。一方、市が2025年度に受け取った寄附は40.9億円で、募集の費用19.5億円を引くと21.4億円が残ります。受け入れを増やし、寄附額の48%にあたる費用の割合を下げます。この収支を毎年まとめて示すことも提案します。', city: '事業を行うときは、ふるさと納税などの活用を検討するよう、各局に求めています。' },
+  { title: '観光とイベントは、成果を確かめてから増やす。', council: 'tourism', body: '2026年度の予算は、雪まつり8.3億円、観光の推進組織（DMO）6.2億円、定山渓5.4億円、スノーリゾート2.3億円で、合わせて22億円です。このうち11億円は、観光の振興に使いみちが決まっている宿泊税なので、減らしても市全体の不足を埋める効果は小さいです。ねらいは、使い方の質を上げることです。定山渓の宿泊者数と市内スキー場の来場者数は、2024年度の実績が市の予定に届きませんでした。事業ごとに目標と結果を公表し、届かなければ中身を変えます。', cityOn: '2026年度予算', city: '宿泊税を使う事業と金額の一覧を公表しています。雪まつりでは、収益を確保する方法の検討と、運営体制の見直しを進めています。' },
   { title: '基金の下限を決めて守る。', council: 'reserves', body: '貯金を使い切らないよう、残す額を先に決めます。除雪など、寒冷地に特有の費用への財政措置は国に求めます。' },
 ];
 
@@ -42,19 +47,19 @@ function Section({ id, title, lead, children }: { id: string; title: string; lea
 function CouncilBills({ entry }: { entry: CouncilEntry }) {
   return <div className="mt-3 border-l-4 border-primary/40 pl-3">
     <h4 className="text-sm font-bold">市議会での動き</h4>
-    <ul className="mt-1 space-y-2">{entry.bills.map(b => <li key={b.id} className="leading-relaxed">
+    {entry.bills.length > 0 && <ul className="mt-1 space-y-2">{entry.bills.map(b => <li key={b.id} className="leading-relaxed">
       <ExternalLink href={councilBillUrl(b)}>{b.title}</ExternalLink><span className="ml-2 inline-block text-xs text-mirai-text-subtle">{b.decided}</span>
-      <p className={NOTE}>{b.relation}</p></li>)}</ul>
-    {entry.note && <p className={`mt-2 ${NOTE}`}>{entry.note}</p>}
+      <p className={NOTE}>{b.relation}</p></li>)}</ul>}
+    {entry.note && <p className={`${entry.bills.length ? 'mt-2' : 'mt-1'} ${NOTE}`}>{entry.note}</p>}
   </div>;
 }
 
-function Points({ items }: { items: readonly { title: string; body: ReactNode; city?: string; council?: CouncilKey }[] }) {
+function Points({ items }: { items: readonly { title: string; body: ReactNode; city?: string; cityOn?: string; council?: CouncilKey }[] }) {
   return <ol className={`${CARD} space-y-5`}>
     {items.map((p, i) => <li key={p.title} className="flex gap-3">
       <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-mirai-surface-teal text-sm font-bold text-primary-accent">{i + 1}</span>
       <div className="min-w-0 text-sm leading-[1.9]"><h3 className="text-base font-bold">{p.title}</h3><p>{p.body}</p>
-        {p.city && <p className="mt-1 text-mirai-text-subtle"><b>市の動き（2026年10月）：</b>{p.city}</p>}
+        {p.city && <p className="mt-1 text-mirai-text-subtle"><b>市の動き（{p.cityOn ?? '2026年10月'}）：</b>{p.city}</p>}
         {p.council && <CouncilBills entry={COUNCIL_ENTRIES[p.council]} />}</div>
     </li>)}
   </ol>;
@@ -77,6 +82,8 @@ export default function IssuesPage() {
           <p className="mt-2 text-xs text-mirai-text-subtle">書いた日：{writtenOn}{publishedOn && `　公開日：${publishedOn}`}{updatedOn && `　更新日：${updatedOn}`}　資料を確認した日：{checkedOn}</p>
         </div>
       </header>
+
+      <Section id="health" title="財政の顔色：いまは笑顔、このままなら泣き顔へ" lead="国が決めた財政の基準に触れるかどうかを、顔の表情で表しました。"><FiscalHealth /></Section>
 
       <Section id="outlook" title="不足は10年で210億円から591億円へ" lead="札幌市が2026年1月に公表した推計で、対策をしない場合の一般会計の収支不足です。">
         <div className={CARD}>
@@ -140,6 +147,7 @@ export default function IssuesPage() {
         <li>市の推計には、実施が決まっていない事業の仮の金額が入っています。2027年度以降の物価や人件費単価の上昇は見込んでいません。</li>
         <li>市は2026年度に「見直しの方向性を示すことを検討する」としています。まとまった形で公表されたものは、2026年12月26日の時点では見つけられませんでした。</li>
         <li>対応案が市民の暮らしに与える影響は、事業ごとには調べていません。</li>
+        <li>障がい福祉の給付、契約、観光の提案は、金額の増え方や大きさから見た点検の候補です。無駄だと確かめたものではありません。</li>
         <li>市議会は、2026年の議案だけを調べました。議員の質問と市の答弁、2025年以前の議案は調べていません。</li>
       </ul></Section>
 

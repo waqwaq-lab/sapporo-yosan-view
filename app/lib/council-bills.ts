@@ -10,7 +10,7 @@
  */
 export const COUNCIL_SITE: string | null = 'https://waqwaq-lab.github.io/mirai-gikai-sapporo';
 
-export const COUNCIL_CHECKED_ON = '2026年12月27日';
+export const COUNCIL_CHECKED_ON = '2026年12月28日';
 
 export interface CouncilBill {
   /** 札幌市議会版の議案の番号。ページの住所 /bills/番号/ に使う */
@@ -48,6 +48,13 @@ export const COUNCIL_ENTRIES = {
     ],
     note: '3件とも、効果を確かめたうえでの廃止かどうかは、議案に書かれていません。事業に期限を付けるルールそのものの議案は、見つけられませんでした。',
   },
+  benefits: {
+    bills: [
+      { id: 'r8-4t-i3', title: '診療・介護・障害福祉の報酬の引き上げを国に求める意見書', decided: '2026年12月9日 可決', relation: '障害福祉の報酬も、さらに引き上げるよう求めました。報酬は給付費のもとになる単価なので、上がれば給付費は増えます。', pdf: `${DOC}/210390/08_4t_i03.pdf` },
+    ],
+    note: '給付の点検を強める議案は、見つけられませんでした。',
+  },
+  contracts: { bills: [], note: '随意契約やシステム費の見直しについての議案は、見つけられませんでした。' },
   fees: {
     bills: [
       { id: 'r8-1t-g23', title: '市立札幌病院の使用料と手数料の改定', decided: '2026年3月26日 可決', relation: '駐車場の使用料と、文書料の上限（7,700円から11,000円へ）を引き上げます。', pdf: `${DOC}/213136/08_1t_g23.pdf` },
@@ -60,6 +67,12 @@ export const COUNCIL_ENTRIES = {
       { id: 'r8-3t-g14', title: '会社などが払う市民税の特例の税率（8.2%）を5年延長', decided: '2026年10月8日 可決', relation: '理由に「厳しい財政事情」への対処を挙げ、地下鉄建設の市債の返済と、下水道の維持管理の財源の一部に充てるとしています。', pdf: `${DOC}/241348/08_3t_g14_1.pdf` },
     ],
     note: '企業誘致についての議案は、見つけられませんでした。',
+  },
+  furusato: { bills: [], note: 'ふるさと納税の受け入れや費用についての議案は、見つけられませんでした。' },
+  tourism: {
+    bills: [
+      { id: 'r8-1t-g17', title: '観光振興基金をつくる条例の改正', decided: '2026年3月26日 可決', relation: '観光の振興に使うお金を積み立てる基金を、2026年4月1日に設けました。', pdf: `${DOC}/213136/08_1t_g17.pdf` },
+    ],
   },
   reserves: {
     bills: [
