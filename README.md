@@ -38,6 +38,11 @@ GitHub Pages の `https://waqwaq-lab.github.io/sapporo-yosan-view/` に置く作
 
 元データと出典は [data/sapporo/README.md](data/sapporo/README.md)。画面用のデータは `npm run generate-sapporo-graph` と `npm run generate-sapporo-pages` で作り、`npm run validate-sapporo-graph` と `npm run validate-sapporo-pages` で照合します。
 
+## ほかの自治体の版を作る
+
+- [自治体版_作り方.md](自治体版_作り方.md): 全体の流れ、必要な資料、直す場所、つまずきやすい所
+- [自治体版_依頼文.md](自治体版_依頼文.md): AI にそのまま貼る文
+
 ## ライセンス
 
 ソースコードは [GNU Affero General Public License v3.0](LICENSE) で公開しています。元データの利用条件は各公開元でご確認ください。
