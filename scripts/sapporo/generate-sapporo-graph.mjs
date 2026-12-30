@@ -8,11 +8,15 @@
  * - 複数の局が使う項・目は、所管で絞り込めるように局ごとに分ける。
  * - 2025年度の決算額(data/sapporo/kessan_2025.json)は、会計・局・事業名が完全に一致するものだけに付ける。同じ名前が複数あるときは、
  *   まとまりの名前まで一致する1組だけ。合わない事業は null(画面では「記載なし」)。
+ * - 決算の図(2023〜2025年度、2026-12-29 追加)は buildSettlement で作る。歳出は「決算 局別施策の概要」の事業ごとの決算額、項と目は settlement-moku.mjs で決めて明細書の額と照合する。
+ *   歳入は「歳入歳出決算事項別明細書」の収入済額(一般会計は款、特別会計は項)、企業会計は決算報告書の収入(税込)の合計。
+ *   予算の事業と会計・局・事業名が合うものは同じ番号を使い、図を切り替えても選んだ事業が残るようにする。
  * - 他年度の金額は、会計・局・事業名が完全に一致するものだけを並べる(似た名前では結ばない)。
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import vm from 'node:vm';
+import { assignMoku } from './settlement-moku.mjs';
 
 const YEARS = [2023, 2024, 2025, 2026];
 const root = new URL('../../', import.meta.url);
@@ -217,12 +221,123 @@ function verify(year, graph) {
   console.log(`${year}年度 照合OK 全会計 ${gross.toLocaleString()}円 / 歳入${c.revenue} 会計${c.account} 所管${c.ministry} 項${c.section} 目${c.koumoku} 事業${c.program}（うち決算額あり${used.length}）`);
 }
 
-for (const year of YEARS) {
-  const graph = build(year);
-  verify(year, graph);
-  if (process.argv.includes('--check')) continue;
-  const json = JSON.stringify(graph);
-  const file = new URL(`public/data/sapporo-budget-${year}-initial-graph.json`, root);
+// ── 決算の図 ──
+const SETTLEMENT_YEARS = [2023, 2024, 2025];
+const load = name => JSON.parse(readFileSync(new URL(`data/sapporo/${name}.json`, root), 'utf8'));
+const KIGYO = load('kigyo_kessan');
+const KESSAN = Object.fromEntries(SETTLEMENT_YEARS.map(y => {
+  const kessan = load(`kessan_${y}`), meisai = load(`meisai_${y}`);
+  return [y, { kessan, meisai, reports: KIGYO[y], place: assignMoku(y, SOURCE[y], kessan.rows, meisai.spent, KIGYO[y]) }];
+}));
+// 予算に同じ事業が無いものの番号は、予算の事業のあとに続ける(予算の番号と、バブル図の配置を変えない)
+// 目まで同じ名前の事業が2つある年度があるので(2023年度のスポーツ振興基金造成費。担当の部が違う)、資料に出てくる順の番号も付ける
+const spentKeys = Object.fromEntries(SETTLEMENT_YEARS.map(y => {
+  const seen = new Map();
+  return [y, KESSAN[y].kessan.rows.map((r, i) => {
+    const p = KESSAN[y].place[i], k = [r[0], r[1], plain(r[2]), plain(r[3]), plain(p.kou), plain(p.moku)].join('|'), n = (seen.get(k) ?? 0) + 1;
+    seen.set(k, n);
+    return n === 1 ? k : `${k}|${n}`;
+  })];
+}));
+const extraPid = new Map([...new Set(SETTLEMENT_YEARS.flatMap(y => KESSAN[y].kessan.rows.flatMap((r, i) => KESSAN[y].place[i].budget || r[4] === 0 ? [] : [spentKeys[y][i]])))].sort().map((k, i) => [k, pidOf.size + i + 1]));
+
+function buildSettlement(year) {
+  const s = SOURCE[year], { kessan, meisai, reports, place } = KESSAN[year];
+  const nodes = new Map(), edges = new Map();
+  const add = (id, node, value) => { const found = nodes.get(id); if (found) found.value += value; else nodes.set(id, { id, ...node, value }); };
+  const flow = (source, target, value) => { const k = `${source}\t${target}`, found = edges.get(k); if (found) found.value += value; else edges.set(k, { source, target, value }); };
+  const revenueTotal = new Map();
+  const earn = (account, name, value, category, sourceUrl) => {
+    if (value < 0) throw new Error(`${year}年度 歳入が負: ${account} ${name}`);
+    if (value === 0) return;
+    const id = `revenue-${accountId(account)}|${name}`, found = nodes.get(id);
+    if (found) found.revenueAmount += value;
+    add(id, { col: 'revenue', name: withAccount(name, account), revenueAmount: value, revenueKind: revenueKind(name, account), revenueCategory: category, accountType: accountType(account), organization: account, revenueBasis: 'settlement', sourceUrl }, value);
+    flow(id, accountId(account), value);
+    revenueTotal.set(account, (revenueTotal.get(account) ?? 0) + value);
+  };
+  for (const [account, kan, kou, value, page] of meisai.revenue) { const name = account === GENERAL ? kan : kou; earn(account, name, value, name, `${meisai.url}#page=${page}`); }
+  for (const [account, total, , , url] of reports) earn(account, '企業会計の収入', total, '企業会計の収入（内訳は未収録）', `${url}#page=15`);
+
+  let matched = 0;
+  for (const [i, r] of kessan.rows.entries()) {
+    const [account, bureau, group, title, value, page] = r, { kan, kou, moku, mokuPage, budget } = place[i];
+    if (value === 0) continue;
+    if (value < 0) throw new Error(`${year}年度 歳出が負: ${r.slice(0, 4).join('・')}`);
+    if (budget) matched++;
+    const type = accountType(account), key = budget ? programKey(s, budget) : null, pid = budget ? pidOf.get(key) : extraPid.get(spentKeys[year][i]);
+    // 予算の図と同じく、款は一般会計だけに付ける
+    const top = account === GENERAL ? kan : '', common = { accountType: type, ministry: bureau, organization: account, ...(top ? { kan: top } : {}) };
+    const ids = [accountId(account), `min-${bureau}`, `sec-${account}|${top}|${kou}|${bureau}`, `km-${account}|${top}|${kou}|${moku}|${bureau}`, `prog-${pid}`];
+    add(ids[0], { col: 'account', name: account, accountType: type, organization: account, revenueAmount: revenueTotal.get(account) ?? 0, revenueBasis: 'settlement' }, value);
+    add(ids[1], { col: 'ministry', name: bureau, ministry: bureau }, value);
+    add(ids[2], { col: 'section', name: isEnterprise(account) ? withAccount(kou, account) : kou, ...common, sectionName: kou }, value);
+    add(ids[3], { col: 'koumoku', name: moku || `${withAccount(kou, account)}・目の記載なし`, ...common, sectionName: kou, ...(moku ? { subItemName: moku, sourceUrl: `${meisai.url}#page=${mokuPage}` } : {}) }, value);
+    const history = key ? amounts.get(key) : {};
+    add(ids[4], {
+      col: 'program', kind: 'rs', name: isEnterprise(account) ? withAccount(title || group, account) : title || group, projectId: pid, rsMinistry: bureau, sourceUrl: `${kessan.url}#page=${page}`,
+      city: {
+        account, ...(top ? { kan: top } : {}), kou, ...(moku ? { moku } : {}), ...(title && title !== group ? { group } : {}), ...(budget?.[5] ? { description: budget[5] } : {}),
+        page, sourceTitle: kessan.title, history: YEARS.map(y => ({ year: y, amount: history[y] ?? null })), settled: { year, amount: value, page },
+      },
+    }, value);
+    for (let k = 0; k < 4; k++) flow(ids[k], ids[k + 1], value);
+  }
+  const list = [...nodes.values()], count = col => list.filter(n => n.col === col).length;
+  const gross = list.filter(n => n.col === 'account').reduce((t, n) => t + n.value, 0);
+  const zero = { rs: gross, transfer: 0, debt: 0, 'local-transfer': 0, reserve: 0, personnel: 0, 'non-program': 0, unmatched: 0, outside: 0 };
+  return { matched, graph: {
+    metadata: {
+      budgetYear: year, basis: 'settlement', basisLabel: '決算', rsMeasureLabel: '決算額', rsSheetYear: year,
+      hasSpending: false, rsAmountKind: 'budget', basisBudgetType: '決算', eraLabel: `令和${year - 2018}年度`, unit: 'yen', generatedAt: '2026-12-29T00:00:00+09:00',
+      totals: { gross, transfer: 0, net: gross, rsLinked: gross, rsProgram: gross, outside: 0, scaledDown: 0, byKind: zero, agency: 0, overviewNet: null },
+      counts: {
+        revenue: count('revenue'), account: count('account'), ministry: count('ministry'), organization: 0, section: count('section'), koumoku: count('koumoku'),
+        program: count('program'), 'program-spending': 0, recipient: 0, award: 0, edges: edges.size, scaledEdges: 0,
+      },
+      collapsedAccounts: [], notes: [],
+      documents: [
+        { url: kessan.url, title: kessan.title }, { url: meisai.url, title: meisai.title.replace('札幌市', '') },
+        ...reports.map(([account, , , , url]) => ({ url, title: `令和${year - 2018}年度 ${account}決算書` })),
+      ],
+    },
+    nodes: list, edges: [...edges.values()],
+  } };
+}
+
+function verifySettlement(year, { graph, matched }) {
+  const problems = [], same = (label, actual, expected) => { if (actual !== expected) problems.push(`${label}: ${actual} ≠ ${expected}`); };
+  const inflow = new Map(), outflow = new Map(), ids = new Set(graph.nodes.map(n => n.id));
+  for (const e of graph.edges) {
+    if (!ids.has(e.source) || !ids.has(e.target)) problems.push(`つながり先が無い: ${e.source} → ${e.target}`);
+    outflow.set(e.source, (outflow.get(e.source) ?? 0) + e.value); inflow.set(e.target, (inflow.get(e.target) ?? 0) + e.value);
+  }
+  for (const n of graph.nodes) {
+    if (n.col !== 'program') same(`${n.id} 流出`, outflow.get(n.id), n.value);
+    if (n.col !== 'revenue') same(`${n.id} 流入`, inflow.get(n.id), n.col === 'account' ? n.revenueAmount : n.value);
+  }
+  const { kessan, meisai, reports } = KESSAN[year], account = new Map(graph.nodes.filter(n => n.col === 'account').map(n => [n.name, n]));
+  for (const [name, total] of Object.entries(kessan.totals)) same(`${name} 歳出`, account.get(name)?.value, total);
+  for (const [name, total] of Object.entries(meisai.revenueTotals)) same(`${name} 歳入`, account.get(name)?.revenueAmount, total);
+  for (const [name, total, parts, [running, capital]] of reports) {
+    same(`${name} 収入`, account.get(name)?.revenueAmount, total);
+    same(`${name} 収入の内訳`, parts.reduce((t, p) => t + p[1], 0), total);
+    for (const [kind, sum, , items] of parts) same(`${name} ${kind}の項`, items.reduce((t, v) => t + v, 0), sum);
+    same(`${name} 支出`, running + capital, account.get(name)?.value);
+  }
+  same('会計の数', account.size, Object.keys(kessan.totals).length);
+  same('事業の数', graph.metadata.counts.program, kessan.rows.filter(r => r[4] !== 0).length);
+  for (const col of ['ministry', 'section', 'koumoku', 'program']) same(`${col} の列の合計`, graph.nodes.filter(n => n.col === col).reduce((t, n) => t + n.value, 0), graph.metadata.totals.gross);
+  if (problems.length) throw new Error(`${year}年度の決算の照合に失敗:\n${problems.slice(0, 20).join('\n')}`);
+  const c = graph.metadata.counts, revenue = [...account.values()].reduce((t, n) => t + n.revenueAmount, 0);
+  console.log(`${year}年度 決算 照合OK 歳入 ${revenue.toLocaleString()}円 歳出 ${graph.metadata.totals.gross.toLocaleString()}円 / 歳入${c.revenue} 会計${c.account} 所管${c.ministry} 項${c.section} 目${c.koumoku} 事業${c.program}（予算の事業と結べた${matched}）`);
+}
+
+const write = (year, basis, graph) => {
+  if (process.argv.includes('--check')) return;
+  const json = JSON.stringify(graph), file = new URL(`public/data/sapporo-budget-${year}-${basis}-graph.json`, root);
   writeFileSync(file, json);
   writeFileSync(new URL(`${file}.gz`), gzipSync(json, { level: 9 }));
-}
+};
+for (const year of YEARS) { const graph = build(year); verify(year, graph); write(year, 'initial', graph); }
+for (const year of SETTLEMENT_YEARS) { const built = buildSettlement(year); verifySettlement(year, built); write(year, 'settlement', built.graph); }

@@ -4,20 +4,21 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { PAGES } from '../components/navigation/pages';
 import { gunzipSync } from 'node:zlib';
-import { SAPPORO_BASES_BY_YEAR, sapporoGraphFileName, type UnifiedGraph } from '../types/unified-budget';
+import { SAPPORO_BASES_BY_YEAR, sapporoGraphFileName, type UnifiedBasis, type UnifiedGraph } from '../types/unified-budget';
 import { UNIFIED_FILTER_DEFAULT } from '../types/unified-budget-view';
 import { applyFilter, toViewGraph } from '../app/lib/unified-budget/transform';
 import { cityColumns, cityRelatedIds, mergeMinistries, splitMinistriesByAccount } from '../app/lib/unified-budget/city-accounts';
-import { CITY_SOURCES } from '../app/lib/city-sources';
+import { CITY_SOURCES, SETTLEMENT_SOURCES } from '../app/lib/city-sources';
 import { SOURCE_URL } from '../app/lib/product';
 import { BASE_PATH, isPagePath, pageUrl, withBase } from '../app/lib/site-url';
 
+const SETTLED_YEARS = [2023, 2024, 2025];
 const years = Object.keys(SAPPORO_BASES_BY_YEAR).map(Number);
-const load = (year: number): UnifiedGraph => JSON.parse(gunzipSync(readFileSync(`public/data/${sapporoGraphFileName(year)}.gz`)).toString('utf8'));
+const load = (year: number, basis: UnifiedBasis = 'initial'): UnifiedGraph => JSON.parse(gunzipSync(readFileSync(`public/data/${sapporoGraphFileName(year, basis)}.gz`)).toString('utf8'));
 
 test('元データと1円単位で照合できる', () => {
   const out = execFileSync(process.execPath, ['scripts/sapporo/generate-sapporo-graph.mjs', '--check'], { encoding: 'utf8' });
-  assert.equal(out.match(/照合OK/g)?.length, years.length);
+  assert.equal(out.match(/照合OK/g)?.length, years.length + SETTLED_YEARS.length);
 });
 
 for (const year of years) {
@@ -30,6 +31,43 @@ for (const year of years) {
     for (const d of g.metadata.documents ?? []) assert.ok(CITY_SOURCES.some(s => s.year === year && s.url === d.url));
   });
 }
+
+/** 「決算 局別施策の概要」の各会計予算との比較表。一般会計の歳入・歳出と、国民健康保険会計の歳入（円）。原本から書いた */
+const OFFICIAL_SETTLED: Record<number, [number, number, number]> = {
+  2023: [1_210_316_693_029, 1_201_095_316_076, 183_934_324_142],
+  2024: [1_240_188_317_114, 1_230_300_034_368, 181_041_924_494],
+  2025: [1_262_303_053_685, 1_250_210_529_172, 178_744_766_146],
+};
+for (const year of SETTLED_YEARS) {
+  test(`${year}年度の決算: 市の比較表の額に一致し、会計・事業のつながりが混ざらない`, () => {
+    const g = load(year, 'settlement'), find = (name: string) => g.nodes.find(n => n.col === 'account' && n.name === name)!;
+    assert.deepEqual([find('一般会計').revenueAmount, find('一般会計').value, find('国民健康保険会計').revenueAmount], OFFICIAL_SETTLED[year]);
+    assert.equal(g.nodes.filter(n => n.col === 'account').length, 14);
+    assert.equal(g.metadata.basis, 'settlement');
+    const programs = g.nodes.filter(n => n.col === 'program');
+    for (const n of programs) {
+      assert.deepEqual(n.city?.settled && [n.city.settled.year, n.city.settled.amount], [year, n.value], n.name);
+      assert.ok(SETTLEMENT_SOURCES.some(s => s.year === year && s.title === n.city?.sourceTitle && n.sourceUrl?.startsWith(`${s.url}#page=`)), n.name);
+    }
+    // 予算の図と番号が同じ事業は、同じ会計・同じ名前。違う事業の番号を使い回していない
+    const plain = (s: string) => s.normalize('NFKC').replace(/[\s・,、－ー-]/g, '');
+    const budget = new Map(years.flatMap(y => load(y).nodes.filter(n => n.col === 'program').map(n => [n.id, plain(n.name) + n.city!.account] as const)));
+    assert.ok(programs.filter(n => budget.has(n.id)).length > 1200);
+    for (const n of programs) if (budget.has(n.id)) assert.equal(plain(n.name) + n.city!.account, budget.get(n.id));
+    const view = toViewGraph(g), split = splitMinistriesByAccount(view);
+    for (const a of view.nodes.filter(n => n.details.column === 'account')) {
+      assert.equal((cityColumns(split, a.id, 'down').get('program') ?? []).length, view.nodes.filter(n => n.details.column === 'program' && n.details.city?.account === a.name).length, a.name);
+    }
+  });
+}
+
+test('決算のデータに、基金の名前に入った個人名が残っていない', () => {
+  for (const y of SETTLED_YEARS) {
+    const names = [...JSON.parse(readFileSync(`data/sapporo/meisai_${y}.json`, 'utf8')).spent.map((r: string[]) => r[2]), ...JSON.parse(readFileSync(`data/sapporo/kessan_${y}.json`, 'utf8')).rows.map((r: string[]) => r[2])];
+    for (const n of names) if (/奨学基金/.test(n)) assert.match(n, /^(（個人名）|特別)?奨学基金/);
+    assert.ok(names.some(n => n.startsWith('（個人名）')));
+  }
+});
 
 test('会計の絞り込みは、一般・特別・企業を足すと全体に一致する', () => {
   const base = toViewGraph(load(2026));

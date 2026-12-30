@@ -293,9 +293,10 @@ export const UNIFIED_BASES_BY_YEAR: Record<number, readonly UnifiedBasis[]> = {
 
 /** 札幌市版: 収録している年度（当初予算のみ）とファイル名 */
 export const SAPPORO_BASES_BY_YEAR: Record<number, readonly UnifiedBasis[]> = {
-  2023: ['initial'], 2024: ['initial'], 2025: ['initial'], 2026: ['initial'],
+  // 決算は、年度が終わり、市が決算の資料を出したあとに増える（2026-12-29 に2023〜2025年度を追加）
+  2023: ['initial', 'settlement'], 2024: ['initial', 'settlement'], 2025: ['initial', 'settlement'], 2026: ['initial'],
 };
-export const sapporoGraphFileName = (budgetYear: number) => `sapporo-budget-${budgetYear}-initial-graph.json`;
+export const sapporoGraphFileName = (budgetYear: number, basis: UnifiedBasis = 'initial') => `sapporo-budget-${budgetYear}-${basis}-graph.json`;
 
 export const unifiedGraphFileName = (budgetYear: number, basis: UnifiedBasis) => `unified-budget-${budgetYear}-${unifiedFileBasis(basis)}-graph.json`;
 

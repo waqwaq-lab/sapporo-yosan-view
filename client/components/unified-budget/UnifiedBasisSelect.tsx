@@ -22,11 +22,11 @@ export function UnifiedBasisSelect({
       <select
         value={value}
         aria-label="基準"
-        title="どの予算で見るか。いま収録しているのは当初予算だけです"
+        title="当初予算（年度の初めに立てた見込み）と決算（実際に入った額・使った額）を切り替えます。決算は2023〜2025年度です"
         onChange={e => onChange(e.target.value as UnifiedBasis)}
         className="h-9 cursor-pointer appearance-none rounded-full border border-mirai-border bg-card pl-3 pr-8 text-xs font-bold text-mirai-text shadow-xs transition-colors hover:bg-mirai-surface focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:ring-offset-2"
       >
-        <optgroup label="予算書の基準">
+        <optgroup label="予算か決算か">
           {BUDGET_BASES.map(b => (
             <option key={b} value={b} disabled={!available.includes(b)}>
               {UNIFIED_BASIS_LABELS[b]}

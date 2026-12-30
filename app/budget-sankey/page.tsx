@@ -3,7 +3,7 @@
 /**
  * 統合ビュー（メニュー名「サンキー図」）。
  *
- * 2026-12-26 札幌市版に改造: 札幌市の当初予算（2023〜2026年度）を 歳入 → 会計 → 所管（局）→ 項 → 目 → 事業 で見る。
+ * 2026-12-26 札幌市版に改造: 札幌市の当初予算（2023〜2026年度）と決算（2023〜2025年度、2026-12-29 追加）を 歳入 → 会計 → 所管（局）→ 項 → 目 → 事業 で見る。
  * 事業ごとの支出先・再委託は市が公表していないため、その列は無い。
  * 右端の「出資団体」は市の決算の支払いで、予算の帯とはつながず、担当局と点線で結ぶだけ。AI 評価・AI ナビも使わない。
  * 「契約（局→事業者）」は予算とは別の図（?v=contracts）。物品・役務の契約を 局・区 → 契約の決め方 → 事業者 で見る。
@@ -66,9 +66,10 @@ import { resolveSelection } from '@/app/lib/unified-budget/selection';
 
 const AVAILABLE_YEARS = Object.keys(SAPPORO_BASES_BY_YEAR).map(Number).sort((a, b) => b - a);
 const LATEST_YEAR = AVAILABLE_YEARS[0];
-const DEFAULT_BASIS: UnifiedBasis = 'initial';
+/** 本家と同じく、決算がある年度は決算を初めに出す */
+const DEFAULT_BASIS: UnifiedBasis = 'settlement';
 const basesOf = (year: number): readonly UnifiedBasis[] => SAPPORO_BASES_BY_YEAR[year] ?? ['initial'];
-/** 収録しているのは当初予算だけ。ほかの基準を指した URL は当初予算に戻す。 */
+/** 選んだ基準（null は選んでいない）を、その年度にあるものへ直す。無ければ決算、決算も無ければ当初予算。 */
 const coerceBasis = (year: number, basis: UnifiedBasis | null | undefined): UnifiedBasis =>
   basis && basesOf(year).includes(basis) ? basis : basesOf(year).includes(DEFAULT_BASIS) ? DEFAULT_BASIS : 'initial';
 /** 年度の指定がなければ最新の年度。 */
@@ -81,6 +82,11 @@ const isContracts = (params: Pick<URLSearchParams, 'get'>) => params.get('v') ==
 function contractYearFromParams(params: Pick<URLSearchParams, 'get'>): number {
   const year = Number(params.get('year'));
   return isContracts(params) && (CONTRACT_YEARS as readonly number[]).includes(year) ? year : 2025;
+}
+/** URL で選んだ基準。選ぶ余地のない年度（当初予算だけの2026年度）の URL は、選んだことにしない */
+function basisFromParams(year: number, params: Pick<URLSearchParams, 'get'>): UnifiedBasis | null {
+  const b = params.get('b') as UnifiedBasis | null;
+  return b && basesOf(year).length > 1 && basesOf(year).includes(b) ? b : null;
 }
 /** 読み込んだグラフのキー */
 const graphKey = (year: number, basis: UnifiedBasis) => `${year}-${basis}`;
@@ -99,9 +105,9 @@ function filterFromParams(params: URLSearchParams): UnifiedViewFilter {
   return isContracts(params) ? { ...UNIFIED_FILTER_DEFAULT, ministries: f.ministries, nameQuery: f.nameQuery } : f;
 }
 
-async function fetchGraph(year: number, signal: AbortSignal): Promise<GraphEntry> {
+async function fetchGraph(year: number, basis: UnifiedBasis, signal: AbortSignal): Promise<GraphEntry> {
   // 前回の閲覧時と同じURLでも、データを直すと中身が変わるため再検証する。
-  const data = await fetch(withBase(`/data/${sapporoGraphFileName(year)}`), { signal, cache: 'no-cache' });
+  const data = await fetch(withBase(`/data/${sapporoGraphFileName(year, basis)}`), { signal, cache: 'no-cache' });
   if (!data.ok) throw new Error(`${year}年度のデータを取得できませんでした: ${data.status}`);
   return { graph: await data.json() };
 }
@@ -171,7 +177,7 @@ function UnifiedBudgetSankeyContent() {
   const [contractsView, setContractsView] = useState(() => isContracts(searchParams));
   const [contractYear, setContractYear] = useState(() => contractYearFromParams(searchParams));
   const [year, setYear] = useState(() => yearFromParams(searchParams));
-  const [basis, setBasis] = useState(() => coerceBasis(year, searchParams.get('b') as UnifiedBasis | null));
+  const [basis, setBasis] = useState<UnifiedBasis | null>(() => basisFromParams(year, searchParams));
   const [visibleColumns, setVisibleColumns] = useState<UnifiedColumn[]>(() => columnsFromParams(searchParams));
   const [topN, setTopN] = useState<UnifiedTopN>(() => parsePerColumn(searchParams, 't'));
   const [offset, setOffset] = useState<UnifiedOffset>(() => parsePerColumn(searchParams, 'o'));
@@ -218,11 +224,8 @@ function UnifiedBudgetSankeyContent() {
   });
 
   const [graphs, setGraphs] = useState<Map<string, GraphEntry>>(new Map());
-  // 年度を変えたとき、その年度に無い基準（2026 の決算など）は当初予算へ戻す
+  // その年度に無い基準（2026 の決算など）は当初予算で出す。選んだ基準は覚えておき、ある年度へ戻ったらまた使う
   const effectiveBasis = coerceBasis(year, basis);
-  useEffect(() => {
-    if (effectiveBasis !== basis) setBasis(effectiveBasis);
-  }, [effectiveBasis, basis]);
   const { data: affiliates } = useCityData<CityAffiliatesFile>(contractsView ? null : AFFILIATES_PATH);
   const { data: contracts } = useCityData<CityContractsFile>(contractsView ? CONTRACTS_PATH : null);
   const [loading, setLoading] = useState(true);
@@ -240,7 +243,7 @@ function UnifiedBudgetSankeyContent() {
     const { signal } = controller;
     setLoading(true);
     setError(null);
-    fetchGraph(year, signal)
+    fetchGraph(year, effectiveBasis, signal)
       .then(g => {
         if (!signal.aborted) setGraphs(prev => new Map(prev).set(key, g));
       })
@@ -349,7 +352,7 @@ function UnifiedBudgetSankeyContent() {
       setContractYear(contractYearFromParams(params));
       const restoredYear = yearFromParams(params);
       setYear(restoredYear);
-      setBasis(coerceBasis(restoredYear, params.get('b') as UnifiedBasis | null));
+      setBasis(basisFromParams(restoredYear, params));
       setVisibleColumns(columnsFromParams(params));
       setTopN(parsePerColumn(params, 't'));
       setOffset(parsePerColumn(params, 'o'));
@@ -393,7 +396,7 @@ function UnifiedBudgetSankeyContent() {
     setOffset({});
     setFilter(UNIFIED_FILTER_DEFAULT);
   };
-  const summary = !metadata ? `${contractYear}年度の物品・役務の契約 / 図の合計 ${formatBudgetFromYen(collapsed.nodes.reduce((s, n) => s + (n.details.column === 'award' ? n.value : 0), 0))} / データを取り込んだ日：${DATA_IMPORTED_ON}` : `${metadata.budgetYear}年度 当初予算 / 全会計の合計 ${formatBudgetFromYen(metadata.totals.gross)}（会計の間の繰入れなど、重なる分を含む） / データを取り込んだ日：${DATA_IMPORTED_ON}`;
+  const summary = !metadata ? `${contractYear}年度の物品・役務の契約 / 図の合計 ${formatBudgetFromYen(collapsed.nodes.reduce((s, n) => s + (n.details.column === 'award' ? n.value : 0), 0))} / データを取り込んだ日：${DATA_IMPORTED_ON}` : `${metadata.budgetYear}年度 ${metadata.basisLabel} / 全会計の${effectiveBasis === 'settlement' ? '歳出の' : ''}合計 ${formatBudgetFromYen(metadata.totals.gross)}（会計の間の繰入れなど、重なる分を含む） / データを取り込んだ日：${DATA_IMPORTED_ON}`;
 
   const settingsPanel = (placement: 'top-right' | 'top-auto') => (
     <UnifiedSettings

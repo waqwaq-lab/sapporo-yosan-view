@@ -4,7 +4,7 @@ import { PRODUCT_TITLE } from './product';
 import { pageUrl } from './site-url';
 
 export const SHARE_PAGES = [
-  { href: '/', label: '札幌市の予算の流れを見る', description: '札幌市の当初予算（2023〜2026年度）を、歳入から事業まで図でたどる。市民向けの非公式な解説サイト。' },
+  { href: '/', label: '札幌市の予算の流れを見る', description: '札幌市の当初予算（2023〜2026年度）と決算（2023〜2025年度）を、歳入から事業まで図でたどる。市民向けの非公式な解説サイト。' },
   ...PAGES,
 ];
 

@@ -43,6 +43,16 @@ export const CITY_SOURCES: ReadonlyArray<{ year: number; title: string; url: str
 ];
 
 type Source = { title: string; url: string };
+const D = 'https://www.city.sapporo.jp/documents/';
+/** サンキー図の決算（data/sapporo の kessan_年度.json・meisai_年度.json・kigyo_kessan.json の住所と同じ） */
+export const SETTLEMENT_SOURCES: ReadonlyArray<Source & { year: number }> = [
+  { year: 2025, title: '令和7年度決算 局別施策の概要', url: `${D}198660/r7_kessan_kyokubetsu_1.pdf` },
+  { year: 2025, title: '令和7年度 歳入歳出決算事項別明細書', url: `${D}198660/r7_kessan_jikobetsu_1.pdf` },
+  { year: 2024, title: '令和6年度決算 局別施策の概要', url: `${D}189360/r6_kessan_kyokubetsu.pdf` },
+  { year: 2024, title: '令和6年度 歳入歳出決算事項別明細書', url: `${D}189360/r6_kessan_jikobetsu.pdf` },
+  { year: 2023, title: '令和5年度決算 局別施策の概要', url: `${D}180197/r5kessankyokubetushisaku.pdf` },
+  { year: 2023, title: '令和5年度 歳入歳出決算事項別明細書', url: `${D}180197/r5kessanjikoubetsumeisai.pdf` },
+];
 /** 事業ごとの決算額（サンキー図とバブル図の事業の詳細） */
 export const SETTLEMENT_YEAR = 2025;
 export const SETTLEMENT_SOURCE: Source = { title: '令和7年度決算 局別施策の概要', url: 'https://www.city.sapporo.jp/documents/198660/r7_kessan_kyokubetsu_1.pdf' };

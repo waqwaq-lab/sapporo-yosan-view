@@ -458,7 +458,7 @@ export function UnifiedSankeyChart({
       return { label: `${base}_${budgetYear}`, measure };
     }
     if (column === 'program-spending') return { label: `${base}_${budgetYear}`, measure: '支出額' };
-    if (column === 'recipient') return { label: `${base}_${affiliateYear}`, measure: '決算・左の予算の内訳ではない' };
+    if (column === 'recipient') return { label: `${base}_${affiliateYear}`, measure: '団体の決算・左の額の内訳ではない' };
     if (column === 'award') return isExecutionYear
       ? { label: `${base}`, measure: '支出額のうち落札と照合できた分' }
       : { label: `${base}_${budgetYear}`, measure: '前年度の契約から推定・税込の落札価格（事業の予算まで）' };
@@ -716,6 +716,12 @@ export function UnifiedSankeyChart({
                   >
                     {(() => {
                       const { text, truncated } = truncateName(node.name, labelMaxChars.get(node.column) ?? 12);
+                      // 歳入と歳出の額が違う会計は、図の上で両方読めるように3行で出す（低い箱は隣と重なるため、従来の1行のまま）
+                      if (!filtered && accountTotals(details, node.value) && node.height >= fontPx * 4) {
+                        return accountTotals(details, node.value)!.map((line, i) => (
+                          <tspan key={line} x={labelX} dy={i === 0 ? `${-fontPx * 1.3}` : fontPx * 1.3}>{i === 0 ? <>{text}{truncated && <Ellipsis fontPx={fontPx} />}</> : line}</tspan>
+                        ));
+                      }
                       return (
                         <>
                           {text}
@@ -835,7 +841,7 @@ export function UnifiedSankeyChart({
                   )}
                   {selectedDetails.sourceUrl && (
                     <a href={selectedDetails.sourceUrl} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-[11px] text-primary underline underline-offset-4 hover:text-primary-accent">
-                      {selectedDetails.city ? `出典（${selectedDetails.city.sourceTitle} ${selectedDetails.city.page}ページ）` : '予算説明書の出典'}
+                      {selectedDetails.city ? `出典（${selectedDetails.city.sourceTitle} ${selectedDetails.city.page}ページ）` : basis === 'settlement' ? '決算の資料の出典' : '予算説明書の出典'}
                     </a>
                   )}
                 </div>
@@ -850,7 +856,7 @@ export function UnifiedSankeyChart({
                 <NodeFacts details={selectedDetails} />
                 {/* 事業（個別）: 事業の内容・当初予算の推移・予算の区分 */}
                 {selectedDetails.city && !selectedDetails.aggregated && (
-                  <CityProgramSection program={selectedDetails.city} year={budgetYear} bureau={selectedDetails.rsMinistry} />
+                  <CityProgramSection program={selectedDetails.city} year={budgetYear} bureau={selectedDetails.rsMinistry} settlement={basis === 'settlement'} />
                 )}
                 {selectedDetails.vendor && <CityVendorSection key={selectedPanelNode.id} vendor={selectedDetails.vendor} year={budgetYear} />}
                 {selectedDetails.affiliate && <CityAffiliateSection affiliate={selectedDetails.affiliate} year={affiliateYear} />}
@@ -990,6 +996,14 @@ function nodeAmountText(value: number, details?: UnifiedViewDetails) {
   return formatBudgetFromYen(value);
 }
 
+/** 会計の [名前の行, 歳入, 歳出]。2つの額が同じ会計と、会計でない点は null */
+function accountTotals(details: UnifiedViewDetails | undefined, value: number): [string, string, string] | null {
+  if (details?.column !== 'account' || details.aggregated || details.revenueAmount === undefined || Math.abs(details.revenueAmount - value) < 1) return null;
+  // 兆の単位だと歳入と歳出の差が見えなくなるので、大きい会計も億円で出す
+  const text = (yen: number) => yen >= 1e12 ? `${(yen / 1e8).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}億円` : formatBudgetFromYen(yen);
+  return ['name', `歳入 ${text(details.revenueAmount)}`, `歳出 ${text(value)}`];
+}
+
 function revenueAmountLabel(details: UnifiedViewDetails) {
   return details.revenueBasis === 'settlement' ? '収納済歳入額' : details.revenueBasis === 'supplementary' ? '歳入予算額（補正後）' : '歳入予算額';
 }
@@ -1118,6 +1132,7 @@ function UnifiedTooltip({ node, x, y, amountLabel, labels, affiliateYear }: {
       <div className="font-semibold text-mirai-text">{node.name}</div>
       {d?.accountType && <div className="text-xs text-mirai-text-subtle">会計区分：{ACCOUNT_TYPE_LABELS[d.accountType]}</div>}
       <div className="text-lg font-bold text-mirai-text">{nodeAmountText(node.value, d)}</div>
+      {d?.column === 'account' && d.revenueAmount !== undefined && !d.aggregated && <div className="mt-1 text-xs text-mirai-text-subtle">上は歳出。{revenueAmountLabel(d)}は <b className="text-mirai-text">{formatBudgetFromYen(d.revenueAmount)}</b></div>}
       {d?.column === 'revenue' && <div className="mt-1 text-xs text-mirai-text-subtle">{revenueAmountLabel(d)}。個別事業への充当額を示すものではありません。</div>}
       {d?.revenueKind === 'internal-transfer' && <div className="mt-1 text-xs text-mirai-text-subtle">他の会計や基金からの繰入（市全体の単純合計では重複を含む）</div>}
       {d?.aggregated && <div className="mt-1 text-xs text-mirai-text-subtle">表示数から溢れた {d.aggregatedCount} 件をまとめたもの</div>}
