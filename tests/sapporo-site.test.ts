@@ -147,3 +147,24 @@ test('公開場所の住所: データ・ダウンロード・画面の住所に
     assert.doesNotMatch(readFileSync(f, 'utf8'), /fetch\(\s*[`'"]\/|<a\s[^>]*href=["']\/|(?:push|replace)State\([^)]*['"`]\/|<img\s[^>]*src=["']\//, f);
   }
 });
+
+test('当初予算の目の名前に、隣の欄の文字が混ざったり、途中で切れたりしたものが無い', () => {
+  const plain = (s: string) => s.normalize('NFKC').replace(/[\s・,、－ー-]/g, '');
+  const official = new Set(SETTLED_YEARS.flatMap(y => (JSON.parse(readFileSync(`data/sapporo/meisai_${y}.json`, 'utf8')) as { spent: string[][] }).spent.map(r => plain(r[3]))));
+  // 明細書は2025年度までなので、2026年度に新しくできた目は、予算説明書で確かめてここに書く
+  const newIn2026 = ['商工労働費'];
+  for (const year of years) for (const n of load(year).nodes.filter(n => n.col === 'koumoku' && n.subItemName)) {
+    assert.ok(official.has(plain(n.subItemName!)) || (year === 2026 && newIn2026.includes(n.subItemName!)), `${year}年度 ${n.organization} ${n.subItemName}`);
+  }
+  const row = (y: number, name: string) => load(y).nodes.find(n => n.col === 'koumoku' && n.subItemName === name);
+  for (const y of years) assert.ok(row(y, '保健事業費') && row(y, '北海道後期高齢者医療広域連合負担金'), `${y}年度`);
+});
+
+test('事業の番号は台帳に固定され、バブル図の配置と合っている', () => {
+  const ids = JSON.parse(readFileSync('data/sapporo/program_ids.json', 'utf8')) as { next: number; budget: Record<string, number>; settled: Record<string, number> };
+  const all = [...Object.values(ids.budget), ...Object.values(ids.settled)];
+  assert.equal(new Set(all).size, all.length);
+  assert.ok(Math.max(...all) < ids.next);
+  const map = JSON.parse(readFileSync('data/sapporo/programs_map.json', 'utf8')) as Record<string, unknown>;
+  for (const n of load(2026).nodes.filter(n => n.col === 'program')) assert.ok(String(n.projectId) in map, n.name);
+});

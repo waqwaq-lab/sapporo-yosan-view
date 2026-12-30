@@ -39,7 +39,7 @@ export function assignMoku(year, budget, rows, spent, reports) {
   const planned = groupBy(budget.jigyo, j => nameKey(account(j), j[1], j[3] || j[2])), twins = groupBy(rows, r => nameKey(r[0], r[1], r[3]));
   const own = groupBy(spent.map(m => ({ m, left: m[4] })), t => t.m[0]);
   const fail = message => { throw new Error(`${year}年度 決算の目: ${message}`); };
-  // 予算のデータの目の名前には、隣の欄の文字が混ざったり途中で切れたりしたものがある。明細書の正しい名前に読み替える
+  // 予算と決算で項の名前が少し違うもの（末尾の「費」の有無など）を、明細書の名前に読み替える
   const officialMoku = cache(m => {
     const list = own.get(budget.acc[m[0]]), kou = plain(m[2]), moku = plain(m[3]);
     const exact = list.filter(t => plain(t.m[2]) === kou && plain(t.m[3]) === moku);

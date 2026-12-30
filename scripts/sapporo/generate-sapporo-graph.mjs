@@ -57,7 +57,14 @@ for (const y of YEARS) for (const j of SOURCE[y].jigyo) {
   if (amounts.get(k)[y] !== undefined) throw new Error(`${y}年度: 鍵が重複しています: ${k}`);
   amounts.get(k)[y] = j[4] * 1000;
 }
-const pidOf = new Map([...amounts.keys()].sort().map((k, i) => [k, i + 1]));
+// 事業の番号は台帳(program_ids.json)に固定する。共有された住所(?sel=prog-番号)とバブル図の配置が番号を使うので、名前を直しても番号を変えない。
+// 台帳に無い事業だけに、次の番号を付けて書き足す(2026-12-30)
+const IDS_FILE = new URL('data/sapporo/program_ids.json', root), IDS = JSON.parse(readFileSync(IDS_FILE, 'utf8')), newIds = [];
+const idsFor = (kind, keys) => new Map([...keys].sort().map(k => {
+  if (IDS[kind][k] === undefined) { IDS[kind][k] = IDS.next++; newIds.push(k); }
+  return [k, IDS[kind][k]];
+}));
+const pidOf = idsFor('budget', amounts.keys());
 
 // ── 2025年度の決算額 ──
 const SETTLED = JSON.parse(readFileSync(new URL('data/sapporo/kessan_2025.json', root), 'utf8'));
@@ -229,7 +236,7 @@ const KESSAN = Object.fromEntries(SETTLEMENT_YEARS.map(y => {
   const kessan = load(`kessan_${y}`), meisai = load(`meisai_${y}`);
   return [y, { kessan, meisai, reports: KIGYO[y], place: assignMoku(y, SOURCE[y], kessan.rows, meisai.spent, KIGYO[y]) }];
 }));
-// 予算に同じ事業が無いものの番号は、予算の事業のあとに続ける(予算の番号と、バブル図の配置を変えない)
+// 予算に同じ事業が無いものの番号も、台帳に固定する
 // 目まで同じ名前の事業が2つある年度があるので(2023年度のスポーツ振興基金造成費。担当の部が違う)、資料に出てくる順の番号も付ける
 const spentKeys = Object.fromEntries(SETTLEMENT_YEARS.map(y => {
   const seen = new Map();
@@ -239,7 +246,13 @@ const spentKeys = Object.fromEntries(SETTLEMENT_YEARS.map(y => {
     return n === 1 ? k : `${k}|${n}`;
   })];
 }));
-const extraPid = new Map([...new Set(SETTLEMENT_YEARS.flatMap(y => KESSAN[y].kessan.rows.flatMap((r, i) => KESSAN[y].place[i].budget || r[4] === 0 ? [] : [spentKeys[y][i]])))].sort().map((k, i) => [k, pidOf.size + i + 1]));
+const extraPid = idsFor('settled', new Set(SETTLEMENT_YEARS.flatMap(y => KESSAN[y].kessan.rows.flatMap((r, i) => KESSAN[y].place[i].budget || r[4] === 0 ? [] : [spentKeys[y][i]]))));
+if (new Set([...pidOf.values(), ...extraPid.values()]).size !== pidOf.size + extraPid.size) throw new Error('事業の番号が重なっている');
+if (newIds.length) {
+  if (process.argv.includes('--check')) throw new Error(`番号の無い事業が${newIds.length}件ある(--check なしで動かすと台帳に足す): ${newIds.slice(0, 3).join('、')}`);
+  const table = o => `{\n${Object.entries(o).map(([k, v]) => `${JSON.stringify(k)}: ${v}`).join(',\n')}\n}`;
+  writeFileSync(IDS_FILE, `{"next": ${IDS.next},\n"budget": ${table(IDS.budget)},\n"settled": ${table(IDS.settled)}}\n`);
+}
 
 function buildSettlement(year) {
   const s = SOURCE[year], { kessan, meisai, reports, place } = KESSAN[year];
